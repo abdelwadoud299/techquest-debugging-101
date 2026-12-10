@@ -1,3 +1,9 @@
+/*
+ * TechQuest 2026 - Smart IoT Multi-Factor Safe Lock (Team 19: Debugging 101)
+ * Abdelwadoud: FSM, NVS persistence, non-blocking millis() scheduling
+ * Eyad:        MQTT/HTTP telemetry, OLED HMI, buzzer feedback
+ * Mohaned:     Dual-breadboard power isolation & sensor/fault wiring
+ */
 #include <Arduino.h>
 #include <Wire.h>
 #include "pins.h"

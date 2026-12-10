@@ -26,6 +26,8 @@ VaultFSM::VaultFSM(DebouncedButton* buttons[3],
 }
 
 void VaultFSM::begin() {
+  // Abdelwadoud: NVS restore runs first on boot so a USB power-cut can't bypass
+  // either an UNLOCKED latch or an active 30s TAMPER_ALARM lockout.
   uint8_t savedState = 0;
   uint8_t savedFails = 0;
   bool    savedTamper = false;

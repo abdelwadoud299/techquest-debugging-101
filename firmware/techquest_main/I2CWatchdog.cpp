@@ -22,7 +22,9 @@ bool I2CWatchdog::pingAddress(uint8_t addr) {
 }
 
 void I2CWatchdog::begin() {
-  Wire.setTimeOut(50);  // Prevent I2C bus hang if SDA/SCL is pulled
+  // Abdelwadoud: keep I2C timeout short (50ms) so a pulled SDA/SCL wire never stalls
+  // the main loop like it would on bare-metal STM32/ESP32 without bus recovery.
+  Wire.setTimeOut(50);
   _oledPresentAtBoot = pingAddress(_oledAddr);
   _mpuPresentAtBoot  = pingAddress(_mpuAddr);
   _oledOk = _oledPresentAtBoot;

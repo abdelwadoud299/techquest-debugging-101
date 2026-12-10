@@ -24,6 +24,8 @@ TelemetryClient::TelemetryClient(const char* ssid,
     _lastPublishMs(0) {}
 
 void TelemetryClient::begin() {
+  // Eyad: using eFuse MAC for the MQTT client ID so we never collide on broker.hivemq.com,
+  // plus HTTPS POST fallback to Railway in case lab Wi-Fi blocks port 1883.
   WiFi.mode(WIFI_STA);
   WiFi.begin(_ssid, _pass);
   _lastWifiAttemptMs = millis();

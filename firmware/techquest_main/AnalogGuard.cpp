@@ -19,6 +19,9 @@ void AnalogGuard::begin() {
 void AnalogGuard::update() {
   _raw = analogRead(_pin);
 
+  // Eyad: We tested the 37-in-1 kit options (DHT11 was too slow at 1Hz and sound mic
+  // was too noisy in the lab), so we went with the LDR on ADC1 (GPIO34) - reliable
+  // and safe while Wi-Fi is running.
   // Require 3 consecutive out-of-bounds readings (~150ms <= 500ms) for wire-cut / short
   if (_raw < _faultLow || _raw > _faultHigh) {
     if (_faultCount < 5) _faultCount++;

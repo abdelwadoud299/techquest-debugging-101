@@ -13,7 +13,8 @@ void BuzzerFeedback::play(Pattern pattern) {
   _step = 0;
   _stepStartMs = millis();
 
-  // Passive piezo buzzers peak loudly in the 2500-3600 Hz resonant band
+  // Eyad: skipped the bagged active buzzer (only 1 fixed tone) and used the
+  // passive piezo from the 37-in-1 box; 2.5-3.6 kHz is way louder on this board.
   switch (pattern) {
     case Pattern::KEY_PRESS:
       tone(_pin, 2700);

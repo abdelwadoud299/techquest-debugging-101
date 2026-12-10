@@ -1,6 +1,7 @@
 #pragma once
 
-// Team 19 Wi-Fi & Safe Configuration (Lab Wi-Fi: Giza-ITI)
+// Team 19 Wi-Fi & Safe Config - Abdelwadoud & Eyad
+// Tested on Giza-ITI lab network during Day 1 sprint
 namespace VaultConfig {
   constexpr const char* WIFI_SSID = "Giza-ITI";
   constexpr const char* WIFI_PASS = "1T!00Net88#";
