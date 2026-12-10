@@ -6,18 +6,19 @@ VaultFSM::VaultFSM(DebouncedButton* buttons[3],
                    I2CWatchdog& watchdog,
                    ServoLatch& servo,
                    BuzzerFeedback& buzzer,
-                   TelemetryClient& telemetry)
+                   TelemetryClient& telemetry,
+                   VaultStorage& storage)
   : _analog(analog),
     _watchdog(watchdog),
     _servo(servo),
     _buzzer(buzzer),
     _telemetry(telemetry),
+    _storage(storage),
     _state(State::LOCKED),
     _stateEnteredMs(0),
     _pinIndex(0),
     _failedAttempts(0),
-    _inLockout(false),
-    _resetHoldStartMs(0) {
+    _inLockout(false) {
   for (int i = 0; i < 3; i++) {
     _buttons[i] = buttons[i];
   }
@@ -25,9 +26,31 @@ VaultFSM::VaultFSM(DebouncedButton* buttons[3],
 }
 
 void VaultFSM::begin() {
-  _state = State::LOCKED;
+  uint8_t savedState = 0;
+  uint8_t savedFails = 0;
+  bool    savedTamper = false;
+  _storage.loadState(savedState, savedFails, savedTamper);
+
+  _failedAttempts = savedFails;
   _stateEnteredMs = millis();
-  _servo.lockImmediate();
+
+  if (savedTamper || savedState == static_cast<uint8_t>(State::TAMPER_ALARM)) {
+    _state = State::TAMPER_ALARM;
+    _inLockout = true;
+    _servo.lockImmediate();
+    _buzzer.play(BuzzerFeedback::Pattern::TAMPER_ALARM);
+    Serial.println("[NVS] Restored TAMPER_ALARM (anti-bypass active)");
+  } else if (savedState == static_cast<uint8_t>(State::UNLOCKED)) {
+    _state = State::UNLOCKED;
+    _failedAttempts = 0;
+    _servo.unlockImmediate();
+    _buzzer.play(BuzzerFeedback::Pattern::UNLOCK_CHIME);
+    Serial.println("[NVS] Restored UNLOCKED (servo 90 deg)");
+  } else {
+    _state = State::LOCKED;
+    _servo.lockImmediate();
+    Serial.printf("[NVS] Restored LOCKED (fails=%d)\n", _failedAttempts);
+  }
 }
 
 const char* VaultFSM::stateName() const {
@@ -53,6 +76,7 @@ void VaultFSM::pushTelemetry() {
 void VaultFSM::transitionTo(State next, unsigned long nowMs) {
   _state = next;
   _stateEnteredMs = nowMs;
+  _storage.saveState(static_cast<uint8_t>(_state), _failedAttempts, isTamperActive());
   pushTelemetry();
 }
 
@@ -85,13 +109,20 @@ void VaultFSM::checkPin() {
     if (_failedAttempts < VaultConfig::MAX_FAILED_ATTEMPTS) {
       _failedAttempts++;
     }
-    _buzzer.play(BuzzerFeedback::Pattern::ACCESS_DENIED);
-    transitionTo(State::ACCESS_DENIED, nowMs);
+    if (_failedAttempts >= VaultConfig::MAX_FAILED_ATTEMPTS) {
+      _inLockout = true;
+      _servo.lockImmediate();
+      _buzzer.play(BuzzerFeedback::Pattern::TAMPER_ALARM);
+      transitionTo(State::TAMPER_ALARM, nowMs);
+    } else {
+      _buzzer.play(BuzzerFeedback::Pattern::ACCESS_DENIED);
+      transitionTo(State::ACCESS_DENIED, nowMs);
+    }
   }
 }
 
 void VaultFSM::update(unsigned long nowMs) {
-  // 1. Live wire-cut & tamper supervision (highest priority in every state)
+  // 1. Live wire-cut & shock tamper supervision (highest priority in every state)
   if (_watchdog.isAnyFault() || _analog.isLineFault()) {
     if (_state != State::TAMPER_ALARM) {
       Serial.printf("[FSM] TAMPER! wireFlt=%d mot=%d ldrFlt=%d (ldr=%d)\n",
@@ -101,6 +132,7 @@ void VaultFSM::update(unsigned long nowMs) {
                     _analog.rawValue());
       _servo.lockImmediate();
       _pinIndex = 0;
+      _inLockout = true;
       _buzzer.play(BuzzerFeedback::Pattern::TAMPER_ALARM);
       transitionTo(State::TAMPER_ALARM, nowMs);
     }
@@ -110,30 +142,20 @@ void VaultFSM::update(unsigned long nowMs) {
   // 2. State machine transitions
   switch (_state) {
     case State::TAMPER_ALARM: {
-      // Fault has cleared; hold BTN1 + BTN3 for 1.5s to disarm alarm
-      if (_buttons[0]->isHeld() && _buttons[2]->isHeld()) {
-        if (_resetHoldStartMs == 0) _resetHoldStartMs = nowMs;
-        if (nowMs - _resetHoldStartMs >= 1500) {
-          _resetHoldStartMs = 0;
-          _failedAttempts = 0;
-          _inLockout = false;
-          _buzzer.stop();
-          transitionTo(State::LOCKED, nowMs);
-        }
-      } else {
-        _resetHoldStartMs = 0;
+      // Mandatory 30s lockout: ignore all keypad buttons until timer expires & faults clear
+      for (uint8_t i = 0; i < 3; i++) {
+        _buttons[i]->wasPressed(); // Drain pending edges so they don't fire later
+      }
+      if (nowMs - _stateEnteredMs >= VaultConfig::LOCKOUT_DURATION_MS) {
+        _failedAttempts = 0;
+        _inLockout = false;
+        _buzzer.stop();
+        transitionTo(State::LOCKED, nowMs);
       }
       break;
     }
 
     case State::LOCKED: {
-      if (_inLockout) {
-        if (nowMs - _stateEnteredMs >= VaultConfig::LOCKOUT_DURATION_MS) {
-          _inLockout = false;
-          _failedAttempts = 0;
-        }
-        break;
-      }
       for (uint8_t i = 0; i < 3; i++) {
         if (_buttons[i]->wasPressed()) {
           _pinIndex = 0;
@@ -152,7 +174,6 @@ void VaultFSM::update(unsigned long nowMs) {
           break;
         }
       }
-      // Idle timeout back to LOCKED
       if (_state == State::KEY_ENTRY && (nowMs - _stateEnteredMs >= VaultConfig::ANALOG_TIMEOUT_MS)) {
         _pinIndex = 0;
         transitionTo(State::LOCKED, nowMs);

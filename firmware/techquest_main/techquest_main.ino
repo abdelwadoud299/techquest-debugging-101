@@ -9,6 +9,7 @@
 #include "BuzzerFeedback.h"
 #include "OledHMI.h"
 #include "TelemetryClient.h"
+#include "VaultStorage.h"
 #include "VaultFSM.h"
 
 DebouncedButton btn1(PIN_BTN_1, VaultConfig::DEBOUNCE_MS);
@@ -25,11 +26,12 @@ AnalogGuard     analogGuard(PIN_LDR_ADC,
 I2CWatchdog     i2cWatchdog(ADDR_OLED,
                             ADDR_MPU,
                             VaultConfig::I2C_POLL_MS,
-                            VaultConfig::MPU_TAMPER_DELTA);
+                            VaultConfig::MPU_SHOCK_G);
 
 ServoLatch      servoLatch(PIN_SERVO_PWM);
 BuzzerFeedback  buzzer(PIN_BUZZER);
 OledHMI         oledHmi(ADDR_OLED);
+VaultStorage    vaultStorage;
 
 TelemetryClient telemetry(VaultConfig::WIFI_SSID,
                           VaultConfig::WIFI_PASS,
@@ -39,7 +41,7 @@ TelemetryClient telemetry(VaultConfig::WIFI_SSID,
                           HTTP_TELEMETRY_URL,
                           VaultConfig::TELEMETRY_PERIOD_MS);
 
-VaultFSM        vaultFsm(buttonPtrs, analogGuard, i2cWatchdog, servoLatch, buzzer, telemetry);
+VaultFSM        vaultFsm(buttonPtrs, analogGuard, i2cWatchdog, servoLatch, buzzer, telemetry, vaultStorage);
 
 unsigned long lastAnalogMs  = 0;
 unsigned long lastDisplayMs = 0;
@@ -60,6 +62,7 @@ void setup() {
   servoLatch.begin();
   buzzer.begin();
   oledHmi.begin();
+  vaultStorage.begin();
   telemetry.begin();
   vaultFsm.begin();
 

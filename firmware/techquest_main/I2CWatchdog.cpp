@@ -63,7 +63,7 @@ void I2CWatchdog::update(unsigned long nowMs) {
       float mag = sqrtf(a.acceleration.x * a.acceleration.x +
                         a.acceleration.y * a.acceleration.y +
                         a.acceleration.z * a.acceleration.z);
-      if (fabsf(mag - 9.81f) > _shockDelta) {
+      if (mag > (_shockDelta * 9.81f)) {
         _motionTamper = true;
       }
     }

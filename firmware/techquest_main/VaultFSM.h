@@ -6,16 +6,17 @@
 #include "ServoLatch.h"
 #include "BuzzerFeedback.h"
 #include "TelemetryClient.h"
+#include "VaultStorage.h"
 
 class VaultFSM {
 public:
-  enum class State {
-    LOCKED,
-    KEY_ENTRY,
-    ANALOG_REQ,
-    UNLOCKED,
-    ACCESS_DENIED,
-    TAMPER_ALARM
+  enum class State : uint8_t {
+    LOCKED = 0,
+    KEY_ENTRY = 1,
+    ANALOG_REQ = 2,
+    UNLOCKED = 3,
+    ACCESS_DENIED = 4,
+    TAMPER_ALARM = 5
   };
 
   VaultFSM(DebouncedButton* buttons[3],
@@ -23,7 +24,8 @@ public:
            I2CWatchdog& watchdog,
            ServoLatch& servo,
            BuzzerFeedback& buzzer,
-           TelemetryClient& telemetry);
+           TelemetryClient& telemetry,
+           VaultStorage& storage);
 
   void begin();
   void update(unsigned long nowMs);
@@ -47,6 +49,7 @@ private:
   ServoLatch& _servo;
   BuzzerFeedback& _buzzer;
   TelemetryClient& _telemetry;
+  VaultStorage& _storage;
 
   State _state;
   unsigned long _stateEnteredMs;
@@ -54,5 +57,4 @@ private:
   uint8_t _pinIndex;
   uint8_t _failedAttempts;
   bool _inLockout;
-  unsigned long _resetHoldStartMs;
 };

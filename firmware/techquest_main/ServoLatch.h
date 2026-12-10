@@ -7,6 +7,7 @@ public:
   explicit ServoLatch(int pin);
   void begin();
   void lockImmediate();
+  void unlockImmediate();
   void unlock();
   void update(unsigned long nowMs);
 

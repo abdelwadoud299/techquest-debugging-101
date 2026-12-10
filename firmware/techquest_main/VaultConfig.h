@@ -14,9 +14,9 @@ namespace VaultConfig {
   constexpr uint8_t       MAX_FAILED_ATTEMPTS = 3;
   constexpr unsigned long DEBOUNCE_MS         = 50;
   constexpr unsigned long DENIED_DISPLAY_MS   = 2000;
-  constexpr unsigned long LOCKOUT_DURATION_MS = 15000;
+  constexpr unsigned long LOCKOUT_DURATION_MS = 30000; // Mandatory 30s TAMPER_ALARM lockout
   constexpr unsigned long ANALOG_TIMEOUT_MS   = 15000;
-  constexpr unsigned long AUTO_RELOCK_MS      = 10000;
+  constexpr unsigned long AUTO_RELOCK_MS      = 60000; // Long enough for USB power-cut test
 
   // Watchdog & Telemetry Cadence (ms)
   constexpr unsigned long I2C_POLL_MS         = 100;   // <= 500ms requirement
@@ -33,6 +33,6 @@ namespace VaultConfig {
   constexpr int LDR_HYST_HIGH      = 2300;
   constexpr int LDR_HYST_LOW       = 1900;
 
-  // MPU-6050 physical shock/tamper threshold (m/s^2 delta from 1g)
-  constexpr float MPU_TAMPER_DELTA = 12.0f;
+  // MPU-6050 physical shock/tamper threshold (> 1.85g per Surprise Challenge B)
+  constexpr float MPU_SHOCK_G      = 1.85f;
 }

@@ -15,6 +15,12 @@ void ServoLatch::lockImmediate() {
   _servo.write(0);
 }
 
+void ServoLatch::unlockImmediate() {
+  _targetAngle = 90;
+  _currentAngle = 90;
+  _servo.write(90);
+}
+
 void ServoLatch::unlock() {
   _targetAngle = 90;
 }
