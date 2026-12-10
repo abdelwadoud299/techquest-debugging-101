@@ -1,0 +1,39 @@
+@startuml
+title Team 19 (Debugging 101) — Smart IoT Safe Lock FSM
+skinparam state {
+  BackgroundColor #F8FAFC
+  BorderColor #1E293B
+  FontSize 12
+}
+
+[*] --> BootNVS : Power On / USB Reset
+BootNVS --> UNLOCKED : NVS == UNLOCKED\n(Restore 90° + MQTT)
+BootNVS --> TAMPER_ALARM : NVS == TAMPER_ALARM\n(Anti-Bypass Lockout)
+BootNVS --> LOCKED : Default / NVS == LOCKED\n(Servo 0°)
+
+LOCKED --> KEY_ENTRY : BTN1..3 Pressed
+KEY_ENTRY --> KEY_ENTRY : Digit < 4\n(2700Hz Beep)
+KEY_ENTRY --> ANALOG_REQ : PIN == 1-2-3-1\n(fails = 0)
+KEY_ENTRY --> ACCESS_DENIED : Wrong PIN & fails < 3
+KEY_ENTRY --> TAMPER_ALARM : Wrong PIN & fails == 3\n(30s Lockout)
+KEY_ENTRY --> LOCKED : 15s Timeout
+
+ACCESS_DENIED --> LOCKED : 2s Display Timer
+
+ANALOG_REQ --> UNLOCKED : LDR >= 2300 (Hysteresis)\nServo 0° -> 90°
+ANALOG_REQ --> LOCKED : 15s Timeout
+
+UNLOCKED --> LOCKED : Any Button OR 60s Timer\nServo -> 0°
+
+note right of TAMPER_ALARM
+  Triggered from ANY state on:
+  1. I2C NACK (OLED 0x3C / MPU 0x68) <= 200ms
+  2. LDR Wire-Cut (ADC < 10 or > 4085) <= 150ms
+  3. MPU-6050 Shock > 1.85g (200ms)
+  4. 3x Failed PIN Attempts
+  Actions: Servo 0°, Siren, tamper_alert=true,
+  Ignore all buttons for 30s, Persist in NVS
+end note
+
+TAMPER_ALARM --> LOCKED : 30s Elapsed AND Faults Cleared\n(fails = 0, Siren Off)
+@enduml

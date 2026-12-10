@@ -1,0 +1,62 @@
+@startuml
+title Team 19 — OOP Firmware Architecture & 3-Member Ownership
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "Member 1: Firmware & FSM (Abdelwadoud)" {
+  class VaultFSM {
+    +begin()
+    +update(nowMs)
+    +stateName()
+    -transitionTo(next, nowMs)
+  }
+  class DebouncedButton {
+    +update(nowMs)
+    +wasPressed()
+  }
+  class VaultStorage {
+    +saveState(state, fails, tamper)
+    +loadState(state, fails, tamper)
+  }
+  class ServoLatch {
+    +lockImmediate()
+    +unlockImmediate()
+    +unlock()
+  }
+}
+
+package "Member 2: Hardware & Faults (Mohaned)" {
+  class I2CWatchdog {
+    +update(nowMs)
+    +isWireFault()
+    +isMotionTamper()
+  }
+  class AnalogGuard {
+    +update()
+    +isLineFault()
+    +isConditionMet()
+  }
+}
+
+package "Member 3: IoT & Local HMI (Eyad)" {
+  class OledHMI {
+    +render(...)
+  }
+  class BuzzerFeedback {
+    +play(Pattern)
+    +update(nowMs)
+  }
+  class TelemetryClient {
+    +update(...)
+    +publishNow(...)
+  }
+}
+
+VaultFSM --> DebouncedButton
+VaultFSM --> VaultStorage
+VaultFSM --> ServoLatch
+VaultFSM --> I2CWatchdog
+VaultFSM --> AnalogGuard
+VaultFSM --> BuzzerFeedback
+VaultFSM --> TelemetryClient
+@enduml
