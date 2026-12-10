@@ -1,0 +1,62 @@
+#include "I2CWatchdog.h"
+#include <math.h>
+
+I2CWatchdog::I2CWatchdog(uint8_t oledAddr, uint8_t mpuAddr, unsigned long pollMs, float shockDelta)
+  : _oledAddr(oledAddr),
+    _mpuAddr(mpuAddr),
+    _pollMs(pollMs),
+    _lastPollMs(0),
+    _shockDelta(shockDelta),
+    _oledPresentAtBoot(false),
+    _mpuPresentAtBoot(false),
+    _oledOk(false),
+    _mpuOk(false),
+    _wireFault(false),
+    _motionTamper(false) {}
+
+bool I2CWatchdog::pingAddress(uint8_t addr) {
+  Wire.beginTransmission(addr);
+  return (Wire.endTransmission() == 0);
+}
+
+void I2CWatchdog::begin() {
+  Wire.setTimeOut(50);  // Prevent I2C bus hang if SDA/SCL is pulled
+  _oledPresentAtBoot = pingAddress(_oledAddr);
+  _mpuPresentAtBoot  = pingAddress(_mpuAddr);
+  _oledOk = _oledPresentAtBoot;
+  _mpuOk  = _mpuPresentAtBoot;
+
+  if (_mpuPresentAtBoot && _mpu.begin(_mpuAddr, &Wire)) {
+    _mpu.setAccelerometerRange(MPU6050_RANGE_4_G);
+    _mpu.setFilterBandwidth(MPU6050_BAND_21_HZ);
+  }
+}
+
+void I2CWatchdog::update(unsigned long nowMs) {
+  if (nowMs - _lastPollMs < _pollMs) return;
+  _lastPollMs = nowMs;
+
+  _oledOk = pingAddress(_oledAddr);
+  _mpuOk  = pingAddress(_mpuAddr);
+
+  // If any device that was connected at boot stops ACKing, flag I2C wire-cut
+  bool expectedOledLost = (_oledPresentAtBoot && !_oledOk);
+  bool expectedMpuLost  = (_mpuPresentAtBoot  && !_mpuOk);
+  // Also fault if neither device is responding
+  bool busDead = (!_oledOk && !_mpuOk);
+
+  _wireFault = expectedOledLost || expectedMpuLost || busDead;
+
+  _motionTamper = false;
+  if (_mpuPresentAtBoot && _mpuOk) {
+    sensors_event_t a, g, temp;
+    if (_mpu.getEvent(&a, &g, &temp)) {
+      float mag = sqrtf(a.acceleration.x * a.acceleration.x +
+                        a.acceleration.y * a.acceleration.y +
+                        a.acceleration.z * a.acceleration.z);
+      if (fabsf(mag - 9.81f) > _shockDelta) {
+        _motionTamper = true;
+      }
+    }
+  }
+}

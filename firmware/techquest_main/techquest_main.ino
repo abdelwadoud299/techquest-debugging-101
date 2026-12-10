@@ -1,56 +1,103 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include "pins.h"
+#include "VaultConfig.h"
+#include "DebouncedButton.h"
+#include "AnalogGuard.h"
+#include "I2CWatchdog.h"
+#include "ServoLatch.h"
+#include "BuzzerFeedback.h"
+#include "OledHMI.h"
+#include "TelemetryClient.h"
+#include "VaultFSM.h"
 
-// Non-blocking loop intervals (ms)
-constexpr unsigned long SENSOR_INTERVAL_MS  = 50;
-constexpr unsigned long DISPLAY_INTERVAL_MS = 200;
+DebouncedButton btn1(PIN_BTN_1, VaultConfig::DEBOUNCE_MS);
+DebouncedButton btn2(PIN_BTN_2, VaultConfig::DEBOUNCE_MS);
+DebouncedButton btn3(PIN_BTN_3, VaultConfig::DEBOUNCE_MS);
+DebouncedButton* buttonPtrs[3] = { &btn1, &btn2, &btn3 };
 
-unsigned long lastSensorMs  = 0;
+AnalogGuard     analogGuard(PIN_LDR_ADC,
+                            VaultConfig::ADC_FAULT_LOW,
+                            VaultConfig::ADC_FAULT_HIGH,
+                            VaultConfig::LDR_HYST_LOW,
+                            VaultConfig::LDR_HYST_HIGH);
+
+I2CWatchdog     i2cWatchdog(ADDR_OLED,
+                            ADDR_MPU,
+                            VaultConfig::I2C_POLL_MS,
+                            VaultConfig::MPU_TAMPER_DELTA);
+
+ServoLatch      servoLatch(PIN_SERVO_PWM);
+BuzzerFeedback  buzzer(PIN_BUZZER);
+OledHMI         oledHmi(ADDR_OLED);
+
+TelemetryClient telemetry(VaultConfig::WIFI_SSID,
+                          VaultConfig::WIFI_PASS,
+                          MQTT_BROKER,
+                          MQTT_PORT,
+                          MQTT_TOPIC,
+                          HTTP_TELEMETRY_URL,
+                          VaultConfig::TELEMETRY_PERIOD_MS);
+
+VaultFSM        vaultFsm(buttonPtrs, analogGuard, i2cWatchdog, servoLatch, buzzer, telemetry);
+
+unsigned long lastAnalogMs  = 0;
 unsigned long lastDisplayMs = 0;
-
-void initHardware() {
-  Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
-
-  pinMode(PIN_BTN_1, INPUT_PULLUP);
-  pinMode(PIN_BTN_2, INPUT_PULLUP);
-  pinMode(PIN_BTN_3, INPUT_PULLUP);
-  pinMode(PIN_BUZZER, OUTPUT);
-  digitalWrite(PIN_BUZZER, LOW);
-}
-
-void updateSensors() {
-  // TODO: Phase 2 - DebouncedButton, AnalogGuard, I2CWatchdog
-}
-
-void updateOutputs() {
-  // TODO: Phase 2 - ServoLatch, BuzzerFeedback
-}
-
-void updateDisplay() {
-  // TODO: Phase 2 - OledHMI, TelemetryClient
-}
 
 void setup() {
   Serial.begin(115200);
   delay(200);
-  Serial.printf("\n[Debugging 101 | Team %d] TechQuest ESP32 Booting...\n", TEAM_NUMBER);
+  Serial.printf("\n[Debugging 101 | Team %d] Smart Safe Booting...\n", TEAM_NUMBER);
 
-  initHardware();
-  Serial.println("[Debugging 101] Hardware initialized.");
+  Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
+
+  btn1.begin();
+  btn2.begin();
+  btn3.begin();
+  analogGuard.begin();
+  i2cWatchdog.begin();
+  servoLatch.begin();
+  buzzer.begin();
+  oledHmi.begin();
+  telemetry.begin();
+  vaultFsm.begin();
+
+  Serial.println("[Debugging 101] All subsystems ready.");
 }
 
 void loop() {
   unsigned long now = millis();
 
-  if (now - lastSensorMs >= SENSOR_INTERVAL_MS) {
-    lastSensorMs = now;
-    updateSensors();
-    updateOutputs();
+  btn1.update(now);
+  btn2.update(now);
+  btn3.update(now);
+
+  if (now - lastAnalogMs >= 50) {
+    lastAnalogMs = now;
+    analogGuard.update();
   }
 
-  if (now - lastDisplayMs >= DISPLAY_INTERVAL_MS) {
+  i2cWatchdog.update(now);
+  vaultFsm.update(now);
+  servoLatch.update(now);
+  buzzer.update(now);
+
+  telemetry.update(now,
+                   vaultFsm.stateName(),
+                   vaultFsm.isTamperActive(),
+                   vaultFsm.failedAttempts(),
+                   analogGuard.rawValue(),
+                   servoLatch.currentAngle());
+
+  if (now - lastDisplayMs >= 200) {
     lastDisplayMs = now;
-    updateDisplay();
+    oledHmi.render(i2cWatchdog.isOledPresent(),
+                   vaultFsm.stateName(),
+                   vaultFsm.enteredCount(),
+                   VaultConfig::PIN_LENGTH,
+                   analogGuard.rawValue(),
+                   vaultFsm.failedAttempts(),
+                   telemetry.isMqttConnected(),
+                   telemetry.isWifiConnected());
   }
 }
