@@ -29,6 +29,7 @@ private:
   bool _mpuPresentAtBoot;
   bool _oledOk;
   bool _mpuOk;
+  uint8_t _missCount;
   bool _wireFault;
   bool _motionTamper;
   Adafruit_MPU6050 _mpu;

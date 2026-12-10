@@ -11,6 +11,7 @@ I2CWatchdog::I2CWatchdog(uint8_t oledAddr, uint8_t mpuAddr, unsigned long pollMs
     _mpuPresentAtBoot(false),
     _oledOk(false),
     _mpuOk(false),
+    _missCount(0),
     _wireFault(false),
     _motionTamper(false) {}
 
@@ -45,7 +46,15 @@ void I2CWatchdog::update(unsigned long nowMs) {
   // Also fault if neither device is responding
   bool busDead = (!_oledOk && !_mpuOk);
 
-  _wireFault = expectedOledLost || expectedMpuLost || busDead;
+  // Require 2 consecutive failed pings (200ms <= 500ms) to ignore 1-frame wiggles
+  bool missing = expectedOledLost || expectedMpuLost || busDead;
+  if (missing) {
+    if (_missCount < 5) _missCount++;
+    if (_missCount >= 2) _wireFault = true;
+  } else {
+    _missCount = 0;
+    _wireFault = false;
+  }
 
   _motionTamper = false;
   if (_mpuPresentAtBoot && _mpuOk) {

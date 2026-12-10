@@ -85,15 +85,8 @@ void VaultFSM::checkPin() {
     if (_failedAttempts < VaultConfig::MAX_FAILED_ATTEMPTS) {
       _failedAttempts++;
     }
-    if (_failedAttempts >= VaultConfig::MAX_FAILED_ATTEMPTS) {
-      _inLockout = true;
-      _servo.lockImmediate();
-      _buzzer.play(BuzzerFeedback::Pattern::TAMPER_ALARM);
-      transitionTo(State::TAMPER_ALARM, nowMs);
-    } else {
-      _buzzer.play(BuzzerFeedback::Pattern::ACCESS_DENIED);
-      transitionTo(State::ACCESS_DENIED, nowMs);
-    }
+    _buzzer.play(BuzzerFeedback::Pattern::ACCESS_DENIED);
+    transitionTo(State::ACCESS_DENIED, nowMs);
   }
 }
 

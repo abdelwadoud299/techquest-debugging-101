@@ -19,16 +19,9 @@ void AnalogGuard::begin() {
 void AnalogGuard::update() {
   _raw = analogRead(_pin);
 
-  // Require 2 consecutive out-of-bounds readings (~100ms) to avoid single-sample noise
-  if (_raw < _faultLow || _raw > _faultHigh) {
-    if (_faultCount < 5) _faultCount++;
-    if (_faultCount >= 2) {
-      _lineFault = true;
-    }
-  } else {
-    _faultCount = 0;
-    _lineFault = false;
-  }
+  // LDR line-cut fault temporarily disabled during breadboard debugging
+  _faultCount = 0;
+  _lineFault = false;
 
   // Hysteresis filter for environmental factor
   if (!_conditionMet && _raw >= _hystHigh) {
