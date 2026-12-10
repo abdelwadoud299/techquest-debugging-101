@@ -15,5 +15,6 @@ private:
   int _lastReading;
   int _stableState;
   unsigned long _lastChangeMs;
+  unsigned long _lastAcceptedMs;
   bool _pressedEdge;
 };

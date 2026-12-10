@@ -6,6 +6,7 @@ DebouncedButton::DebouncedButton(int pin, unsigned long debounceMs)
     _lastReading(HIGH),
     _stableState(HIGH),
     _lastChangeMs(0),
+    _lastAcceptedMs(0),
     _pressedEdge(false) {}
 
 void DebouncedButton::begin() {
@@ -24,7 +25,8 @@ void DebouncedButton::update(unsigned long nowMs) {
   if ((nowMs - _lastChangeMs) >= _debounceMs) {
     if (reading != _stableState) {
       _stableState = reading;
-      if (_stableState == LOW) {
+      if (_stableState == LOW && (nowMs - _lastAcceptedMs) >= 180) {
+        _lastAcceptedMs = nowMs;
         _pressedEdge = true;
       }
     }

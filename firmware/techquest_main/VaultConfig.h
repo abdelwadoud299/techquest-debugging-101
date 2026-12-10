@@ -12,7 +12,7 @@ namespace VaultConfig {
 
   // Security & Timing (ms)
   constexpr uint8_t       MAX_FAILED_ATTEMPTS = 3;
-  constexpr unsigned long DEBOUNCE_MS         = 25;
+  constexpr unsigned long DEBOUNCE_MS         = 50;
   constexpr unsigned long DENIED_DISPLAY_MS   = 2000;
   constexpr unsigned long LOCKOUT_DURATION_MS = 15000;
   constexpr unsigned long ANALOG_TIMEOUT_MS   = 15000;
@@ -34,5 +34,5 @@ namespace VaultConfig {
   constexpr int LDR_HYST_LOW       = 1100;
 
   // MPU-6050 physical shock/tamper threshold (m/s^2 delta from 1g)
-  constexpr float MPU_TAMPER_DELTA = 6.0f;
+  constexpr float MPU_TAMPER_DELTA = 12.0f;
 }

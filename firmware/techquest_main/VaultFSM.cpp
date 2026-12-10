@@ -101,6 +101,11 @@ void VaultFSM::update(unsigned long nowMs) {
   // 1. Live wire-cut & tamper supervision (highest priority in every state)
   if (_watchdog.isAnyFault() || _analog.isLineFault()) {
     if (_state != State::TAMPER_ALARM) {
+      Serial.printf("[FSM] TAMPER! wireFlt=%d mot=%d ldrFlt=%d (ldr=%d)\n",
+                    _watchdog.isWireFault(),
+                    _watchdog.isMotionTamper(),
+                    _analog.isLineFault(),
+                    _analog.rawValue());
       _servo.lockImmediate();
       _pinIndex = 0;
       _buzzer.play(BuzzerFeedback::Pattern::TAMPER_ALARM);
