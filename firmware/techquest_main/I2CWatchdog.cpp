@@ -12,6 +12,7 @@ I2CWatchdog::I2CWatchdog(uint8_t oledAddr, uint8_t mpuAddr, unsigned long pollMs
     _oledOk(false),
     _mpuOk(false),
     _missCount(0),
+    _shockCount(0),
     _wireFault(false),
     _motionTamper(false) {}
 
@@ -64,7 +65,10 @@ void I2CWatchdog::update(unsigned long nowMs) {
                         a.acceleration.y * a.acceleration.y +
                         a.acceleration.z * a.acceleration.z);
       if (mag > (_shockDelta * 9.81f)) {
-        _motionTamper = true;
+        if (_shockCount < 5) _shockCount++;
+        if (_shockCount >= 2) _motionTamper = true;
+      } else {
+        _shockCount = 0;
       }
     }
   }

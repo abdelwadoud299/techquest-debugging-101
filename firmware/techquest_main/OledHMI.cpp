@@ -65,21 +65,25 @@ void OledHMI::render(bool busOk,
   _display.print("STATE: ");
   _display.println(stateLabel);
 
-  // PIN progress (visible for debugging, masked when showPin=false)
+  // PIN progress or contextual prompt
   _display.setCursor(0, 29);
-  _display.print("PIN  : ");
-  for (uint8_t i = 0; i < pinLength; i++) {
-    if (i < enteredDigits) {
-      if (showPin && enteredPin != nullptr) {
-        _display.printf("%d ", enteredPin[i]);
+  if (strcmp(stateLabel, "ANALOG_REQ") == 0) {
+    _display.println("STEP2: COVER LDR!");
+  } else {
+    _display.print("PIN  : ");
+    for (uint8_t i = 0; i < pinLength; i++) {
+      if (i < enteredDigits) {
+        if (showPin && enteredPin != nullptr) {
+          _display.printf("%d ", enteredPin[i]);
+        } else {
+          _display.print("* ");
+        }
       } else {
-        _display.print("* ");
+        _display.print("_ ");
       }
-    } else {
-      _display.print("_ ");
     }
+    _display.println();
   }
-  _display.println();
 
   // Telemetry values
   _display.setCursor(0, 43);
