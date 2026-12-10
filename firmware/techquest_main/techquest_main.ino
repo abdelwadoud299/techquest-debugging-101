@@ -3,8 +3,8 @@
 #include "pins.h"
 
 // Non-blocking loop intervals (ms)
-constexpr unsigned long SENSOR_INTERVAL_MS  = 100;
-constexpr unsigned long DISPLAY_INTERVAL_MS = 250;
+constexpr unsigned long SENSOR_INTERVAL_MS  = 50;
+constexpr unsigned long DISPLAY_INTERVAL_MS = 200;
 
 unsigned long lastSensorMs  = 0;
 unsigned long lastDisplayMs = 0;
@@ -14,28 +14,27 @@ void initHardware() {
 
   pinMode(PIN_BTN_1, INPUT_PULLUP);
   pinMode(PIN_BTN_2, INPUT_PULLUP);
+  pinMode(PIN_BTN_3, INPUT_PULLUP);
   pinMode(PIN_BUZZER, OUTPUT);
   digitalWrite(PIN_BUZZER, LOW);
-
-  // TODO: Initialize selected sensors, OLED, Servo, Wi-Fi once competition theme is announced.
 }
 
 void updateSensors() {
-  // TODO: Read sensors on SENSOR_INTERVAL_MS cadence
+  // TODO: Phase 2 - DebouncedButton, AnalogGuard, I2CWatchdog
 }
 
 void updateOutputs() {
-  // TODO: Update actuators / buzzer / relay / servo
+  // TODO: Phase 2 - ServoLatch, BuzzerFeedback
 }
 
 void updateDisplay() {
-  // TODO: Refresh OLED / Serial telemetry on DISPLAY_INTERVAL_MS cadence
+  // TODO: Phase 2 - OledHMI, TelemetryClient
 }
 
 void setup() {
   Serial.begin(115200);
   delay(200);
-  Serial.println("\n[Debugging 101] TechQuest ESP32 Booting...");
+  Serial.printf("\n[Debugging 101 | Team %d] TechQuest ESP32 Booting...\n", TEAM_NUMBER);
 
   initHardware();
   Serial.println("[Debugging 101] Hardware initialized.");
