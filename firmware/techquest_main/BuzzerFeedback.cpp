@@ -13,22 +13,23 @@ void BuzzerFeedback::play(Pattern pattern) {
   _step = 0;
   _stepStartMs = millis();
 
+  // Passive piezo buzzers peak loudly in the 2500-3600 Hz resonant band
   switch (pattern) {
     case Pattern::KEY_PRESS:
-      tone(_pin, 1200);
+      tone(_pin, 2700);
       break;
     case Pattern::PIN_OK:
-      tone(_pin, 1400);
+      tone(_pin, 2700);
       break;
     case Pattern::UNLOCK_CHIME:
-      tone(_pin, 1000);
+      tone(_pin, 2500);
       break;
     case Pattern::ACCESS_DENIED:
-      tone(_pin, 300);
+      tone(_pin, 1800);
       break;
     case Pattern::TAMPER_ALARM:
       _alarmHigh = true;
-      tone(_pin, 2000);
+      tone(_pin, 3600);
       break;
     case Pattern::NONE:
     default:
@@ -48,38 +49,44 @@ void BuzzerFeedback::update(unsigned long nowMs) {
 
   switch (_active) {
     case Pattern::KEY_PRESS:
-      if (elapsed >= 45) stop();
+      if (elapsed >= 55) stop();
       break;
 
     case Pattern::PIN_OK:
-      if (_step == 0 && elapsed >= 80) {
+      if (_step == 0 && elapsed >= 90) {
         _step = 1;
         _stepStartMs = nowMs;
-        tone(_pin, 1800);
-      } else if (_step == 1 && elapsed >= 100) {
+        tone(_pin, 3400);
+      } else if (_step == 1 && elapsed >= 120) {
         stop();
       }
       break;
 
     case Pattern::UNLOCK_CHIME:
-      if (_step == 0 && elapsed >= 100) {
+      if (_step == 0 && elapsed >= 110) {
         _step = 1;
         _stepStartMs = nowMs;
-        tone(_pin, 1500);
-      } else if (_step == 1 && elapsed >= 160) {
+        tone(_pin, 3500);
+      } else if (_step == 1 && elapsed >= 180) {
         stop();
       }
       break;
 
     case Pattern::ACCESS_DENIED:
-      if (elapsed >= 350) stop();
+      if (_step == 0 && elapsed >= 150) {
+        _step = 1;
+        _stepStartMs = nowMs;
+        tone(_pin, 1200);
+      } else if (_step == 1 && elapsed >= 220) {
+        stop();
+      }
       break;
 
     case Pattern::TAMPER_ALARM:
-      if (elapsed >= 180) {
+      if (elapsed >= 160) {
         _stepStartMs = nowMs;
         _alarmHigh = !_alarmHigh;
-        tone(_pin, _alarmHigh ? 2000 : 1350);
+        tone(_pin, _alarmHigh ? 3600 : 2800);
       }
       break;
 
