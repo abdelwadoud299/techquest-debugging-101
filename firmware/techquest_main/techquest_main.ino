@@ -43,6 +43,7 @@ VaultFSM        vaultFsm(buttonPtrs, analogGuard, i2cWatchdog, servoLatch, buzze
 
 unsigned long lastAnalogMs  = 0;
 unsigned long lastDisplayMs = 0;
+unsigned long lastDebugMs   = 0;
 
 void setup() {
   Serial.begin(115200);
@@ -99,5 +100,24 @@ void loop() {
                    vaultFsm.failedAttempts(),
                    telemetry.isMqttConnected(),
                    telemetry.isWifiConnected());
+  }
+
+  if (now - lastDebugMs >= 1000) {
+    lastDebugMs = now;
+    Serial.printf("[DBG] state=%s pin=%d/%d fail=%d ldr=%d(ok=%d,flt=%d) oled=%d mpu=%d wireFlt=%d mot=%d servo=%d wifi=%d mqtt=%d\n",
+                  vaultFsm.stateName(),
+                  vaultFsm.enteredCount(),
+                  VaultConfig::PIN_LENGTH,
+                  vaultFsm.failedAttempts(),
+                  analogGuard.rawValue(),
+                  analogGuard.isConditionMet(),
+                  analogGuard.isLineFault(),
+                  i2cWatchdog.isOledPresent(),
+                  i2cWatchdog.isMpuPresent(),
+                  i2cWatchdog.isWireFault(),
+                  i2cWatchdog.isMotionTamper(),
+                  servoLatch.currentAngle(),
+                  telemetry.isWifiConnected(),
+                  telemetry.isMqttConnected());
   }
 }

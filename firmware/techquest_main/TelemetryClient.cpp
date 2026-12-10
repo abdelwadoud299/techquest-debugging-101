@@ -1,4 +1,5 @@
 #include "TelemetryClient.h"
+#include "VaultConfig.h"
 #include <ArduinoJson.h>
 #include <HTTPClient.h>
 #include <WiFiClientSecure.h>
@@ -27,9 +28,16 @@ void TelemetryClient::begin() {
   WiFi.begin(_ssid, _pass);
   _lastWifiAttemptMs = millis();
 
-  _clientId = "TechQuest-Team19-" + String((uint32_t)esp_random() % 9000 + 1000);
+  uint64_t mac = ESP.getEfuseMac();
+  char cid[40];
+  snprintf(cid, sizeof(cid), "TechQuest-T19-%04X%08X",
+           (uint16_t)(mac >> 32), (uint32_t)mac);
+  _clientId = cid;
+
   _mqtt.setServer(_broker, _port);
-  _mqtt.setSocketTimeout(2);
+  _mqtt.setBufferSize(512);
+  _mqtt.setKeepAlive(15);
+  _mqtt.setSocketTimeout(10);
 }
 
 bool TelemetryClient::isWifiConnected() const {
@@ -42,7 +50,7 @@ bool TelemetryClient::isMqttConnected() {
 
 void TelemetryClient::ensureWifi(unsigned long nowMs) {
   if (WiFi.status() == WL_CONNECTED) return;
-  if (nowMs - _lastWifiAttemptMs < 10000) return;
+  if (nowMs - _lastWifiAttemptMs < VaultConfig::WIFI_RETRY_MS) return;
   _lastWifiAttemptMs = nowMs;
   WiFi.disconnect();
   WiFi.begin(_ssid, _pass);
@@ -54,9 +62,19 @@ void TelemetryClient::ensureMqtt(unsigned long nowMs) {
     _mqtt.loop();
     return;
   }
-  if (nowMs - _lastMqttAttemptMs < 5000) return;
+  if (nowMs - _lastMqttAttemptMs < VaultConfig::MQTT_RETRY_MS) return;
   _lastMqttAttemptMs = nowMs;
-  _mqtt.connect(_clientId.c_str());
+
+  static const char* lwt =
+    "{\"safe_state\":\"OFFLINE\",\"tamper_alert\":false,"
+    "\"failed_attempts\":0,\"ambient_sensor_value\":0,\"servo_angle\":0}";
+
+  if (_mqtt.connect(_clientId.c_str(), nullptr, nullptr, _topic, 1, false, lwt)) {
+    Serial.printf("[MQTT] Connected as %s\n", _clientId.c_str());
+    _lastPublishMs = 0;  // Force immediate status push on next tick
+  } else {
+    Serial.printf("[MQTT] Connect failed rc=%d\n", _mqtt.state());
+  }
 }
 
 void TelemetryClient::sendHttpFallback(const char* jsonPayload) {
@@ -69,7 +87,8 @@ void TelemetryClient::sendHttpFallback(const char* jsonPayload) {
   if (http.begin(client, _httpUrl)) {
     http.addHeader("Content-Type", "application/json");
     http.setTimeout(2000);
-    http.POST((uint8_t*)jsonPayload, strlen(jsonPayload));
+    int code = http.POST((uint8_t*)jsonPayload, strlen(jsonPayload));
+    Serial.printf("[HTTP] POST -> %d\n", code);
     http.end();
   }
 }
@@ -88,12 +107,14 @@ void TelemetryClient::publishNow(const char* safeState,
 
   char payload[256];
   size_t len = serializeJson(doc, payload, sizeof(payload));
-  if (len == 0) return;
+  if (len == 0 || len >= sizeof(payload)) return;
 
   _lastPublishMs = millis();
 
   if (_mqtt.connected()) {
-    _mqtt.publish(_topic, payload);
+    if (_mqtt.publish(_topic, payload)) {
+      Serial.printf("[MQTT] -> %s\n", payload);
+    }
   } else if (WiFi.status() == WL_CONNECTED) {
     sendHttpFallback(payload);
   }

@@ -1,9 +1,9 @@
 #pragma once
 
-// Team 19 Wi-Fi & Safe Configuration (Update WIFI_SSID / WIFI_PASS for venue Wi-Fi)
+// Team 19 Wi-Fi & Safe Configuration (Lab Wi-Fi: Giza-ITI)
 namespace VaultConfig {
-  constexpr const char* WIFI_SSID = "YOUR_LAB_WIFI";
-  constexpr const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
+  constexpr const char* WIFI_SSID = "Giza-ITI";
+  constexpr const char* WIFI_PASS = "1T!00Net88#";
 
   // 4-digit PIN using buttons 1, 2, 3
   constexpr uint8_t PIN_LENGTH = 4;
@@ -19,7 +19,9 @@ namespace VaultConfig {
 
   // Watchdog & Telemetry Cadence (ms)
   constexpr unsigned long I2C_POLL_MS         = 100;   // <= 500ms requirement
-  constexpr unsigned long TELEMETRY_PERIOD_MS = 3500;  // 3-5s periodic push
+  constexpr unsigned long TELEMETRY_PERIOD_MS = 4000;  // 3-5s periodic push
+  constexpr unsigned long WIFI_RETRY_MS       = 5000;
+  constexpr unsigned long MQTT_RETRY_MS       = 3000;
 
   // Analog LDR Thresholds (12-bit ADC: 0..4095)
   // Wire-cut / short bounds from rulebook: < 10 or > 4085
