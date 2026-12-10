@@ -28,10 +28,10 @@ namespace VaultConfig {
   // Wire-cut / short bounds from rulebook: < 10 or > 4085
   constexpr int ADC_FAULT_LOW      = 10;
   constexpr int ADC_FAULT_HIGH     = 4085;
-  // Hysteresis band for environmental unlock (e.g., shine light or cover LDR)
-  // Default: ambient light >= 1400 unlocks; drops below 1100 resets.
-  constexpr int LDR_HYST_HIGH      = 1400;
-  constexpr int LDR_HYST_LOW       = 1100;
+  // Hysteresis band for environmental unlock (Room ~1400, Flash 100-400, Covered ~3000)
+  // Cover LDR >= 2300 to unlock; uncover <= 1900 to reset.
+  constexpr int LDR_HYST_HIGH      = 2300;
+  constexpr int LDR_HYST_LOW       = 1900;
 
   // MPU-6050 physical shock/tamper threshold (m/s^2 delta from 1g)
   constexpr float MPU_TAMPER_DELTA = 12.0f;
