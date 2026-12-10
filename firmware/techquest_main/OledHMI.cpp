@@ -68,7 +68,7 @@ void OledHMI::render(bool busOk,
   // PIN progress or contextual prompt
   _display.setCursor(0, 29);
   if (strcmp(stateLabel, "ANALOG_REQ") == 0) {
-    _display.println("STEP2: COVER LDR!");
+    _display.println("FACTOR 2: PENDING");
   } else {
     _display.print("PIN  : ");
     for (uint8_t i = 0; i < pinLength; i++) {
