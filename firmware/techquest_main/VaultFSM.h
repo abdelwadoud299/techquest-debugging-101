@@ -31,6 +31,7 @@ public:
   const char* stateName() const;
   State currentState() const { return _state; }
   uint8_t enteredCount() const { return _pinIndex; }
+  const uint8_t* enteredDigits() const { return _enteredPin; }
   uint8_t failedAttempts() const { return _failedAttempts; }
   bool isTamperActive() const { return _state == State::TAMPER_ALARM; }
 

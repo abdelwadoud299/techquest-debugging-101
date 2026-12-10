@@ -8,6 +8,7 @@ namespace VaultConfig {
   // 4-digit PIN using buttons 1, 2, 3
   constexpr uint8_t PIN_LENGTH = 4;
   constexpr uint8_t SECRET_PIN[PIN_LENGTH] = {1, 2, 3, 1};
+  constexpr bool    SHOW_PIN_ON_OLED = true; // Set false before final demo for masked PIN
 
   // Security & Timing (ms)
   constexpr uint8_t       MAX_FAILED_ATTEMPTS = 3;

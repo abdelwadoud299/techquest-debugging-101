@@ -21,8 +21,10 @@ void OledHMI::begin() {
 
 void OledHMI::render(bool busOk,
                      const char* stateLabel,
+                     const uint8_t* enteredPin,
                      uint8_t enteredDigits,
                      uint8_t pinLength,
+                     bool showPin,
                      int ldrValue,
                      uint8_t failedAttempts,
                      bool mqttConnected,
@@ -63,11 +65,19 @@ void OledHMI::render(bool busOk,
   _display.print("STATE: ");
   _display.println(stateLabel);
 
-  // Masked PIN progress
+  // PIN progress (visible for debugging, masked when showPin=false)
   _display.setCursor(0, 29);
   _display.print("PIN  : ");
   for (uint8_t i = 0; i < pinLength; i++) {
-    _display.print(i < enteredDigits ? "* " : "_ ");
+    if (i < enteredDigits) {
+      if (showPin && enteredPin != nullptr) {
+        _display.printf("%d ", enteredPin[i]);
+      } else {
+        _display.print("* ");
+      }
+    } else {
+      _display.print("_ ");
+    }
   }
   _display.println();
 

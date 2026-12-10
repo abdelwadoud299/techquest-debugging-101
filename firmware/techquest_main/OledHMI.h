@@ -10,8 +10,10 @@ public:
   void begin();
   void render(bool busOk,
               const char* stateLabel,
+              const uint8_t* enteredPin,
               uint8_t enteredDigits,
               uint8_t pinLength,
+              bool showPin,
               int ldrValue,
               uint8_t failedAttempts,
               bool mqttConnected,

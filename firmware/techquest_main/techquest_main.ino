@@ -94,8 +94,10 @@ void loop() {
     lastDisplayMs = now;
     oledHmi.render(i2cWatchdog.isOledPresent(),
                    vaultFsm.stateName(),
+                   vaultFsm.enteredDigits(),
                    vaultFsm.enteredCount(),
                    VaultConfig::PIN_LENGTH,
+                   VaultConfig::SHOW_PIN_ON_OLED,
                    analogGuard.rawValue(),
                    vaultFsm.failedAttempts(),
                    telemetry.isMqttConnected(),
