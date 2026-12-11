@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Team 19 · Debugging 101 · Live Vault Pitch</title>
+<meta name="claude:search" content="Interactive jury pitch for Team 19 Debugging 101, TechQuest 2026. A slide deck with a live simulator of a smart multi-factor ESP32 safe lock: enter the PIN, cover the light sensor, cut wires, shake it, pull the USB power, or let a random chaos mode attack it. Looks like a dark control-room dashboard.">
+<style>
+:root{--bg:#f4f6fb;--fg:#0b1220;--mut:#475569;--card:#fff;--line:#d5dce8;--acc:#b45309;--ok:#15803d;--bad:#be123c;--blue:#1d4ed8;--dev:#0b1220;--devfg:#e2e8f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--fg:#f1f5f9;--mut:#9fb0c8;--card:#141f33;--line:#26344d;--acc:#f59e0b;--ok:#22c55e;--bad:#fb7185;--blue:#60a5fa;--dev:#050912;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1220;--fg:#f1f5f9;--mut:#9fb0c8;--card:#141f33;--line:#26344d;--acc:#f59e0b;--ok:#22c55e;--bad:#fb7185;--blue:#60a5fa;--dev:#050912;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Calibri,"Segoe UI",Arial,sans-serif;font-size:17px}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+h1,h2{font-family:Cambria,Georgia,serif;margin:0 0 .4em}h1{font-size:clamp(34px,6vw,64px);line-height:1.05}h2{font-size:clamp(26px,3.4vw,38px)}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:10px 18px;background:var(--bg);border-bottom:1px solid var(--line)}
+nav b{margin-right:auto;font-size:15px}nav button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:20px;padding:6px 12px;cursor:pointer;font:inherit;font-size:14px}nav button.on{background:var(--acc);color:#0b1220;border-color:var(--acc);font-weight:700}
+.slide{display:none;max-width:1280px;margin:0 auto;padding:24px 22px 60px}.slide.on{display:block}
+.grid{display:grid;gap:14px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+@media(max-width:900px){.g3,.g2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{margin:0 0 6px;font-size:19px}.mut{color:var(--mut)}.big{font-family:Cambria,serif;font-size:44px;font-weight:700;color:var(--acc)}
+.tag{display:inline-block;background:var(--acc);color:#0b1220;font-weight:700;font-size:13px;padding:3px 10px;border-radius:12px;letter-spacing:.06em}
+.flip{cursor:pointer}.flip .bad{display:none;color:var(--bad)}.flip.t .bad{display:block}.flip.t .good{display:none}
+.good{color:var(--ok);font-weight:700}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:16px}th{font-size:13px;letter-spacing:.08em;color:var(--mut)}
+/* simulator */
+.dev{background:var(--dev);color:var(--devfg);border-radius:14px;padding:16px;border:1px solid var(--line)}
+.oled{background:#000;border:2px solid #334155;border-radius:6px;height:112px;padding:10px;font-family:"Courier New",monospace;color:#7dd3fc;font-size:18px;line-height:1.4;overflow:hidden}
+.oled.off{color:#000}.oled.al{color:#fb7185}
+.servo{position:relative;height:96px;margin-top:12px}.servo i{position:absolute;left:30px;bottom:12px;width:90px;height:10px;background:#f59e0b;border-radius:5px;transform-origin:5px 5px;transition:none}
+.servo span{position:absolute;left:30px;bottom:6px;width:20px;height:20px;border-radius:50%;background:#64748b}.servo em{position:absolute;right:0;top:0;font-style:normal;font-size:30px;font-family:Cambria,serif}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:9px 13px;cursor:pointer;font:inherit;font-weight:600}
+.btn:hover{border-color:var(--acc)}.btn.k{min-width:52px;font-size:20px;background:#1e293b;color:#fff}.btn.bad{border-color:var(--bad);color:var(--bad)}.btn.cut.on{background:var(--bad);color:#fff}.btn.go{background:var(--acc);color:#0b1220;border-color:var(--acc)}
+.led{display:inline-block;width:12px;height:12px;border-radius:50%;background:#475569;margin-right:6px}
+pre{margin:0;background:var(--dev);color:#fbbf24;padding:10px;border-radius:8px;font-size:13px;overflow:auto}
+#log{height:150px;overflow:auto;font:13px "Courier New",monospace;background:var(--dev);color:var(--devfg);padding:8px;border-radius:8px}
+#log div{padding:1px 0}.r{color:#fb7185}.gr{color:#4ade80}.am{color:#fbbf24}
+#res div{padding:3px 0;font-size:15px}
+input[type=range]{width:100%}
+</style>
+</head>
+<body>
+<nav><b>Team 19 · Debugging 101</b><span id="dots"></span></nav>
+
+<section class="slide on" id="s0">
+<span class="tag">TECHQUEST 2026 · DAY 2 JURY PITCH</span>
+<h1 style="margin-top:14px">Smart IoT Multi-Factor Safe Lock</h1>
+<p class="mut" style="font-size:22px;max-width:760px">Same six kit parts as every team. We made them defend themselves. Today you do not have to trust our slides: attack the vault yourself.</p>
+<div class="grid g3" style="margin:22px 0">
+<div class="card"><div class="big">EGP 0.00</div>extra hardware cost</div>
+<div class="card"><div class="big">≤ 200 ms</div>wire-cut detection (limit 500)</div>
+<div class="card"><div class="big">A + B</div>surprise challenges done</div></div>
+<p class="mut">Abdelwadoud · firmware &amp; FSM &nbsp;|&nbsp; Mohaned · hardware &amp; faults &nbsp;|&nbsp; Eyad · IoT &amp; HMI</p>
+<p class="mut">Use ← → to move, F for fullscreen. Tap any card on the next slide to see how a typical build fails.</p>
+</section>
+
+<section class="slide" id="s1">
+<span class="tag">MARKETING</span><h2>Where typical builds fail, Team 19 holds</h2>
+<div class="grid g3" id="cards"></div>
+<p class="mut">Fits smart parcel lockers, pharmacy and evidence cabinets, and retrofit kits for old mechanical latches: auth, tamper alarm and cloud visibility from one ESP32.</p>
+</section>
+
+<section class="slide" id="s2">
+<span class="tag">TECHNICAL · RUBRIC 2A + 2B</span><h2>Less hardware, brilliant idea: every part works twice</h2>
+<div class="grid g2"><div class="card"><table>
+<tr><th>PART</th><th>JOB 1</th><th>JOB 2</th></tr>
+<tr><td>MPU-6050 (I2C 0x68)</td><td>Shock sensor</td><td>Wire-cut probe</td></tr>
+<tr><td>LDR (GPIO34, ADC1)</td><td>Second factor</td><td>Open/short detector</td></tr>
+<tr><td>OLED (I2C 0x3C)</td><td>Masked HMI</td><td>Bus health check</td></tr>
+<tr><td>Passive buzzer</td><td>Key and unlock cues</td><td>Siren</td></tr>
+<tr><td>ESP32</td><td>Non-blocking FSM</td><td>NVS memory, MQTT</td></tr></table>
+<p class="mut">SG90 on VIN (5 V), sensors on 3V3: no brownouts. Shared I2C on GPIO21/22 with a 50 ms timeout. Zero delay() in loop().</p></div>
+<div class="card"><h3>Decoys rejected, with reasons</h3><table>
+<tr><td><b>ADC2 pins</b></td><td>Wi-Fi driver locks them</td></tr>
+<tr><td><b>Active buzzer</b></td><td>One tone, cannot signal events</td></tr>
+<tr><td><b>360° servo</b></td><td>Speed, not position</td></tr>
+<tr><td><b>DHT11, sound mic</b></td><td>Too slow; noise false-triggers</td></tr>
+<tr><td><b>5 V-only modules</b></td><td>Unsafe on 3.3 V GPIOs</td></tr></table></div></div>
+</section>
+
+<section class="slide" id="s3">
+<span class="tag">LIVE · FIRMWARE-LOGIC SIMULATOR</span><h2>Attack the vault</h2>
+<p class="mut" style="margin-top:-6px">This mirrors our firmware rules (PIN 1-2-3-1, LDR 1900/2300, 200 ms and 150 ms watchdogs, NVS). The real bench is the proof; this lets you try the unpredictable.</p>
+<div class="grid g3">
+<div class="dev"><div class="oled" id="oled"></div>
+<div class="servo"><span></span><i id="arm"></i><em id="ang">0°</em></div>
+<div class="row"><button class="btn k" data-k="1">1</button><button class="btn k" data-k="2">2</button><button class="btn k" data-k="3">3</button></div>
+<div><span class="led" id="led"></span><span id="stl">LOCKED</span> · fails <b id="fl">0</b>/3</div></div>
+<div class="card"><h3>Sensors &amp; faults</h3>
+<label>Light level (LDR) <b id="lv">1400</b> · cover = above 2300</label>
+<input type="range" id="ldr" min="100" max="4000" value="1400">
+<div class="row"><button class="btn" id="cover">Cover LDR</button><button class="btn" id="unc">Uncover</button></div>
+<div class="row"><button class="btn cut" id="cI">✂ Cut I2C wire</button><button class="btn cut" id="cA">✂ Cut LDR wire</button></div>
+<div class="row"><button class="btn" id="bump">Button-click bump</button><button class="btn bad" id="hit">Hard impact &gt;1.85 g</button></div>
+<div class="row"><button class="btn bad" id="usb">Pull USB 3 s</button><button class="btn" id="fix">Reconnect all</button></div>
+<h3 style="margin-top:12px">Unpredictable mode</h3>
+<div class="row"><button class="btn go" id="dice">🎲 Jury dice</button><button class="btn go" id="chaos">▶ Start chaos</button></div>
+<label><input type="checkbox" id="fast" checked> Demo speed ×5 (30 s alarm becomes 6 s)</label> <label><input type="checkbox" id="snd"> Sound</label></div>
+<div class="card"><h3>Live telemetry (MQTT JSON)</h3><pre id="js"></pre>
+<h3 style="margin-top:12px">Event log</h3><div id="log"></div>
+<h3 style="margin-top:12px">Chaos scoreboard: <span id="sc">0 / 0</span> handled</h3><div id="res"></div></div></div>
+</section>
+
+<section class="slide" id="s4">
+<span class="tag">SURPRISE CHALLENGES · RUBRIC 2C</span><h2>Done, persistent, and ready for live questions</h2>
+<div class="grid g2">
+<div class="card"><h3>A · USB power-cut recovery</h3>Unlocked, unplug for 3 s: NVS (Preferences, namespace team19-safe) restores UNLOCKED at 90°, OLED “UNLOCKED!”, MQTT recovery push.</div>
+<div class="card"><h3>B · Anti-bypass lockout</h3>3 wrong PINs, shock above 1.85 g, or a wire cut: 30 s TAMPER_ALARM, servo 0°, keypad ignored, siren, tamper_alert true. Unplugging mid-alarm restores the alarm.</div></div>
+<div class="grid g3" style="margin-top:14px">
+<div class="card"><h3>Abdelwadoud</h3>FSM, NVS, debounce, servo ramp. Ready to change timings live.</div>
+<div class="card"><h3>Mohaned</h3>ADC1 vs ADC2, VIN vs 3V3, hysteresis, watchdogs. Ready for wire-cut tests.</div>
+<div class="card"><h3>Eyad</h3>OLED, buzzer tones, MQTT with last-will, HTTPS fallback. Ready to show the portal.</div></div>
+<div class="card" style="margin-top:14px"><h3>Rulebook checklist</h3>Real ESP32 hardware · EGP 0.00 · 3-member split · non-blocking FSM · PIN + LDR with hysteresis · SG90 0°/90° on VIN · wire-cut ≤ 500 ms (ours 150–200) · OLED + buzzer HMI · MQTT + HTTP push · all 3 mandatory uploads + report · Surprise A and B · original code.</div>
+</section>
+
+<script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* deck */
+let cur=0;const sl=[...document.querySelectorAll(".slide")];
+const names=["Intro","Edge","Hardware","Live","Close"];
+sl.forEach((_,i)=>{const b=document.createElement("button");b.textContent=names[i];b.onclick=()=>show(i);$("#dots").append(b)});
+function show(i){cur=Math.max(0,Math.min(sl.length-1,i));sl.forEach((s,k)=>s.classList.toggle("on",k==cur));[...$("#dots").children].forEach((b,k)=>b.classList.toggle("on",k==cur))}
+show(0);
+addEventListener("keydown",e=>{if(e.key=="ArrowRight")show(cur+1);else if(e.key=="ArrowLeft")show(cur-1);else if(e.key=="f"||e.key=="F"){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(x){}}else if(cur==3&&"123".includes(e.key))press(+e.key)});
+const C=[["Shoulder-surfing","Masked OLED (* * _ _) and a neutral “FACTOR 2: PENDING”","Shows PIN digits or a “cover LDR” hint"],["Unplug to reset","State, fails and alarm saved in NVS flash","Counter in RAM resets on reboot"],["Cut a sensor wire","Alarm in 150–200 ms, servo to 0°","Nothing notices"],["Button-click false alarms","Two-sample (200 ms) shock debounce","One spike raises the alarm"],["Blocked broker","MQTT + HTTPS fallback + last-will OFFLINE","Portal goes blind"],["Servo brownout","Servo on VIN 5 V, sensors on 3V3","Servo on 3.3 V resets the ESP32"]];
+C.forEach(c=>{const d=document.createElement("div");d.className="card flip";d.innerHTML=`<h3>${c[0]}</h3><div class="good">✓ ${c[1]}</div><div class="bad">✗ Typical build: ${c[2]}</div><small class="mut">tap to compare</small>`;d.onclick=()=>d.classList.toggle("t");$("#cards").append(d)});
+/* simulator */
+const PIN=[1,2,3,1];let T=.2,nvs={st:"LOCKED",fails:0,tamper:false};
+const S={on:true,st:"LOCKED",pin:[],fails:0,since:Date.now(),ldr:1400,cI:false,cA:false,cov:false,nack:0,bad:0,shk:0,hi:0,cur:0,tgt:0,t0:0,det:0,last:0,why:"",tel:0};
+const st={n:0,ok:0};let audio;
+function beep(f,d){if(!$("#snd").checked)return;try{audio=audio||new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d/1e3)}catch(x){}}
+function log(m,c){const d=document.createElement("div");d.className=c||"";d.textContent=new Date().toLocaleTimeString()+"  "+m;$("#log").prepend(d)}
+function go(s){S.st=s;S.since=Date.now();S.tgt=s=="UNLOCKED"?90:0;nvs={st:s,fails:S.fails,tamper:s=="TAMPER_ALARM"};log("→ "+s+"  (NVS saved)",s=="TAMPER_ALARM"?"r":s=="UNLOCKED"?"gr":"");if(s=="UNLOCKED")beep(880,200);if(s=="TAMPER_ALARM"){beep(2500,250);setTimeout(()=>beep(3400,250),260)}pub()}
+function tamper(w){if(S.st=="TAMPER_ALARM"||!S.on)return;S.pin=[];S.why=w;S.det=Date.now()-S.t0;log("TAMPER: "+w+" detected in "+S.det+" ms","r");go("TAMPER_ALARM")}
+function press(d){const n=Date.now();if(!S.on||n-S.last<230)return;S.last=n;beep(2800,60);if(S.st=="LOCKED"){S.pin=[];go("KEY_ENTRY")}if(S.st!="KEY_ENTRY")return;S.pin.push(d);if(S.pin.length<4)return;const ok=S.pin.every((v,i)=>v==PIN[i]);S.pin=[];if(ok){log("PIN accepted","gr");go("ANALOG_REQ")}else{S.fails++;log("Wrong PIN ("+S.fails+"/3)","am");beep(300,300);S.fails>=3?tamper("3 failed PINs"):go("ACCESS_DENIED")}}
+function pub(){if(!S.on)return;$("#js").textContent=JSON.stringify({safe_state:S.st,tamper_alert:S.st=="TAMPER_ALARM",failed_attempts:S.fails,ambient_sensor_value:S.cA?0:S.ldr,servo_angle:Math.round(S.cur)},null,1)}
+function boot(){S.on=true;S.fails=nvs.fails;S.pin=[];S.nack=S.bad=S.hi=0;if(nvs.tamper){S.st="TAMPER_ALARM";S.tgt=0;S.since=Date.now();log("[NVS] restored TAMPER_ALARM (anti-bypass)","r")}else if(nvs.st=="UNLOCKED"){S.st="UNLOCKED";S.tgt=90;S.since=Date.now();log("[NVS] restored UNLOCKED, servo 90°, MQTT recovery push","gr")}else{S.st="LOCKED";S.tgt=0;log("[NVS] restored LOCKED")}S.cur=S.tgt;pub()}
+function usb(){if(!S.on)return Promise.resolve();S.on=false;log("USB power cut…","am");return sleep(3000).then(()=>{log("USB reconnected, booting");boot()})}
+function render(){const o=$("#oled"),s=S.st,m="* * * *".split(" ").map((_,i)=>i<S.pin.length?"*":"_").join(" ");o.className="oled"+(!S.on?" off":s=="TAMPER_ALARM"?" al":"");const left=Math.max(0,Math.ceil((30000*T-(Date.now()-S.since))/1000));
+o.innerHTML=!S.on?"":{LOCKED:"LOCKED<br>Press a key",KEY_ENTRY:"ENTER PIN<br>"+m,ANALOG_REQ:"FACTOR 2: PENDING",UNLOCKED:"UNLOCKED!",ACCESS_DENIED:"ACCESS DENIED<br>Fails: "+S.fails+"/3",TAMPER_ALARM:"TAMPER ALARM<br>"+S.why+"<br>"+left+" s"}[s];
+$("#arm").style.transform="rotate("+-S.cur+"deg)";$("#ang").textContent=Math.round(S.cur)+"°";$("#stl").textContent=S.on?s:"NO POWER";$("#fl").textContent=S.fails;$("#led").style.background=!S.on?"#475569":s=="TAMPER_ALARM"?"#fb7185":s=="UNLOCKED"?"#22c55e":"#f59e0b";$("#lv").textContent=S.cA?"0 (wire cut)":S.ldr}
+setInterval(()=>{if(!S.on){render();return}const n=Date.now(),adc=S.cA?0:S.ldr,d=n-S.since;
+S.nack=S.cI?S.nack+1:0;if(S.nack>=4)tamper("I2C wire cut");
+S.bad=(adc<10||adc>4085)?S.bad+1:0;if(S.bad>=3)tamper("ADC1 line fault");
+if(S.shk>0){S.hi++;S.shk-=50}else S.hi=0;if(S.hi>=4)tamper("Shock > 1.85 g");
+if(adc>=2300)S.cov=true;else if(adc<=1900)S.cov=false;
+if(S.st=="ACCESS_DENIED"&&d>2000*T)go("LOCKED");
+else if(S.st=="ANALOG_REQ"){if(S.cov)go("UNLOCKED");else if(d>15000*T){log("Factor 2 timeout");go("LOCKED")}}
+else if(S.st=="UNLOCKED"&&d>60000*T){S.fails=0;log("Auto-relock");go("LOCKED")}
+else if(S.st=="TAMPER_ALARM"&&d>30000*T){S.fails=0;S.why="";log("Lockout ended");go("LOCKED")}
+S.cur+=Math.sign(S.tgt-S.cur)*Math.min(4,Math.abs(S.tgt-S.cur));if(++S.tel%80==0)pub();render()},50);
+/* controls */
+document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>press(+b.dataset.k));
+$("#ldr").oninput=e=>{S.ldr=+e.target.value;pub()};
+const setL=v=>{S.ldr=v;$("#ldr").value=v;pub()};
+$("#cover").onclick=()=>setL(3000);$("#unc").onclick=()=>setL(1400);
+const cutI=()=>{S.t0=Date.now();S.cI=true;$("#cI").classList.add("on")},cutA=()=>{S.t0=Date.now();S.cA=true;$("#cA").classList.add("on")};
+$("#cI").onclick=cutI;$("#cA").onclick=cutA;
+const bump=()=>{S.shk=50},hit=()=>{S.t0=Date.now();S.shk=400};
+$("#bump").onclick=bump;$("#hit").onclick=hit;$("#usb").onclick=usb;
+function fix(){S.cI=S.cA=false;$("#cI").classList.remove("on");$("#cA").classList.remove("on")}
+$("#fix").onclick=fix;$("#fast").onchange=e=>{T=e.target.checked?.2:1};
+/* chaos */
+const typ=async d=>{for(const k of d){press(k);await sleep(260)}};
+const clean=async()=>{fix();S.shk=0;setL(1400);S.fails=0;S.pin=[];S.why="";S.on=true;go("LOCKED");S.cur=0;await sleep(400)};
+const unlock=async()=>{await typ(PIN);setL(3000);await sleep(400);setL(1400)};
+const rec=(ok,m)=>{st.n++;if(ok)st.ok++;$("#sc").textContent=st.ok+" / "+st.n;const d=document.createElement("div");d.innerHTML=(ok?"✅ ":"❌ ")+m;d.style.color=ok?"var(--ok)":"var(--bad)";$("#res").prepend(d)};
+const alarm=()=>S.st=="TAMPER_ALARM"&&S.tgt==0;
+const A=[
+["Cut I2C wire",async()=>{cutI();await sleep(500);rec(alarm(),"Cut I2C wire: alarm in "+S.det+" ms (limit 500)")}],
+["Cut LDR wire",async()=>{cutA();await sleep(500);rec(alarm(),"Cut LDR wire: alarm in "+S.det+" ms (limit 500)")}],
+["Hard impact",async()=>{hit();await sleep(500);rec(alarm(),"Hard impact: alarm in "+S.det+" ms")}],
+["Button-click bump",async()=>{bump();await sleep(500);rec(!alarm(),"Button-click bump: correctly ignored (debounce)")}],
+["Brute force",async()=>{for(let i=0;i<3&&!alarm();i++){await typ([3,3,3,3]);await sleep(150)}await sleep(300);rec(alarm(),"3 wrong PINs: lockout, keypad ignored")}],
+["Valid unlock",async()=>{await unlock();await sleep(300);rec(S.st=="UNLOCKED"&&S.tgt==90,"PIN + cover LDR: unlocked at 90°")}],
+["USB pull while unlocked",async()=>{await unlock();await sleep(300);await usb();rec(S.st=="UNLOCKED"&&S.cur==90,"Power cut while unlocked: restored UNLOCKED (Surprise A)")}],
+["USB pull mid-alarm",async()=>{hit();await sleep(700);await usb();rec(alarm(),"Power cut mid-alarm: alarm restored (Surprise B)")}]];
+let lastA=-1,run=false;
+const pick=()=>{let i;do i=Math.floor(Math.random()*A.length);while(i==lastA);lastA=i;return A[i]};
+async function one(){await clean();const a=pick();log("🎲 Jury dice: "+a[0],"am");await a[1]()}
+$("#dice").onclick=async()=>{if(!run){run=true;await one();run=false}};
+$("#chaos").onclick=async e=>{const b=e.target;if(run){run=false;b.textContent="▶ Start chaos";return}run=true;b.textContent="■ Stop chaos";while(run){await one();await sleep(800+Math.random()*2500)}};
+boot();
+</script>
+</body>
+</html>
