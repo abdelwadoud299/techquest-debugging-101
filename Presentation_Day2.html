@@ -158,6 +158,13 @@ label{font-size:11.5px;color:#9fb0c8}
 .owner-badge.mohaned{border-color:rgba(251,146,60,.5);color:#fdba74}
 .owner-badge.eyad{border-color:rgba(74,222,128,.5);color:#86efac}
 .owner-badge.all3{border-color:rgba(250,204,21,.5);color:#fde047}
+
+.oled-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:11px}
+.oled-pcb{background:#0f295c;border:2px solid #2563eb;border-radius:10px;padding:10px 10px 8px;position:relative;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.oled-hdr{display:flex;justify-content:center;gap:10px;font:700 8.5px/1 var(--mono,monospace);color:#cbd5e1;margin-bottom:6px;letter-spacing:.05em}
+.oled-hdr span::before{content:'● ';color:#facc15}
+.oled-glass{background:#020617;border:2px solid #1e293b;border-radius:4px;padding:7px 9px;font:600 10.5px/1.35 var(--mono,monospace);color:#38bdf8;text-shadow:0 0 6px rgba(56,189,248,.45);white-space:pre}
+.oled-cap{margin-top:6px;font-size:11px;color:#cbd5e1;text-align:center}
 </style>
 <style>
 /* ---- v7 additions ---- */
@@ -492,9 +499,37 @@ label{font-size:11.5px;color:#9fb0c8}
     <div class="card acc"><div class="unit">THE LATCH</div><div class="big sm">0° → 90°</div><p class="sm">Five degrees every 10 ms, so 90° takes 180 ms of small steps instead of one current spike. Both numbers are in the ramp loop.</p><p class="xs mut mono">ServoLatch.cpp:30-39</p></div>
     <div class="card acc"><div class="unit">THE RESET</div><div class="big sm">60 s</div><p class="sm">Auto-relock after a minute, deliberately long enough to survive the USB power-cut test with the latch still open.</p><p class="xs mut mono">VaultConfig.h:20</p></div>
   </div>
-  <div class="grid g2" style="margin-top:11px">
-    <div class="card fill"><h3>What the screen never says</h3><p class="xs">It does not say "cover the light sensor". It says <span class="mono">FACTOR 2: PENDING</span>. A person watching over your shoulder learns the state, not the trick.</p></div>
-    <div class="card fill"><h3>What happens on a wrong PIN</h3><p class="xs">Denied tone, two seconds of <span class="mono">ACCESS DENIED · Fails: 1/3</span>, then back to locked. The third one is not a message: it is a 30 s alarm with the servo forced to 0°.</p></div>
+  <div class="oled-row">
+    <div class="oled-pcb">
+      <div class="oled-hdr"><span>GND</span><span>VCC</span><span>SCL</span><span>SDA</span></div>
+      <div class="oled-glass">TEAM 19 | MQTT:OK
+─────────────────
+STATE: KEY_ENTRY
+PIN  : * * _ _
+LDR:1415 FAIL:0/3
+BTN1..3 | I2C:OK</div>
+      <div class="oled-cap">Masked PIN (<span class="mono">* * _ _</span>) — anti-shoulder-surf</div>
+    </div>
+    <div class="oled-pcb">
+      <div class="oled-hdr"><span>GND</span><span>VCC</span><span>SCL</span><span>SDA</span></div>
+      <div class="oled-glass">TEAM 19 | MQTT:OK
+─────────────────
+STATE: ANALOG_REQ
+FACTOR 2: PENDING
+LDR:1420 FAIL:0/3
+BTN1..3 | I2C:OK</div>
+      <div class="oled-cap">Neutral prompt — never hints "cover LDR"</div>
+    </div>
+    <div class="oled-pcb">
+      <div class="oled-hdr"><span>GND</span><span>VCC</span><span>SCL</span><span>SDA</span></div>
+      <div class="oled-glass">TEAM 19 | MQTT:OK
+─────────────────
+STATE: UNLOCKED
+PIN  : _ _ _ _
+LDR:3012 FAIL:0/3
+BTN1..3 | I2C:OK</div>
+      <div class="oled-cap">LDR ≥ 2300 → Servo 90° + NVS saved</div>
+    </div>
   </div>
   <div class="foot"><span>Team 19 · Debugging 101</span><span>12 / 22</span></div>
   <div class="notes" hidden>Eyad or Abdelwadoud. Land the hysteresis point: "1900 and 2300 are not the same number on purpose; that gap is why the lock does not flicker when a cloud passes." 40 seconds.</div>
