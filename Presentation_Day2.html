@@ -1272,18 +1272,29 @@ $('#clkbtn').onclick=function(){
   clockText();
 };
 
-/* keys */
+/* keys (with full wireless presenter remote support) */
+var __blackout=null;
+function toggleBlackout(){
+  if(!__blackout){
+    __blackout=document.createElement('div');
+    __blackout.style.cssText='position:fixed;inset:0;background:#000;z-index:99999;display:none';
+    document.body.appendChild(__blackout);
+  }
+  __blackout.style.display = (__blackout.style.display==='none' ? 'block' : 'none');
+}
 addEventListener('keydown',function(e){
   var tag=(e.target.tagName||'').toLowerCase();
   if(tag==='input'||tag==='textarea') return;
   var k=e.key;
-  if(k==='ArrowRight'||k==='PageDown'||k===' '){ e.preventDefault(); show(cur+1); }
-  else if(k==='ArrowLeft'||k==='PageUp'){ e.preventDefault(); show(cur-1); }
+  if(k==='b'||k==='B'||k==='.'){ e.preventDefault(); toggleBlackout(); return; }
+  if(__blackout && __blackout.style.display==='block'){ __blackout.style.display='none'; if(k==='Escape') return; }
+  if(k==='ArrowRight'||k==='PageDown'||k==='ArrowDown'||k===' '){ e.preventDefault(); show(cur+1); }
+  else if(k==='ArrowLeft'||k==='PageUp'||k==='ArrowUp'||k==='Backspace'){ e.preventDefault(); show(cur-1); }
   else if(k==='Home'){ show(0); }
   else if(k==='End'){ show(P.length-1); }
   else if(k==='n'||k==='N'){ $('#notes').classList.toggle('on'); }
   else if(k==='m'||k==='M'){ $('#toc').classList.toggle('on'); }
-  else if(k==='f'||k==='F'){ try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(x){} }
+  else if(k==='f'||k==='F'||k==='F5'){ e.preventDefault(); try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); }catch(x){} }
   else if(k==='Escape'){ $('#toc').classList.remove('on'); $('#zoom').classList.remove('on'); }
   else if(P[cur] && P[cur].id==='s15' && '123'.indexOf(k)>-1){ press(parseInt(k,10)); }
 });
