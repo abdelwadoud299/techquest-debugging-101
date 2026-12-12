@@ -287,7 +287,7 @@ label{font-size:11.5px;color:#9fb0c8}
 <section class="slide" id="s3" data-act="pitch" data-sec="Open" data-title="Introduction & Hook" data-time="0:40">
   <span class="owner-badge abdel">Abdelwadoud · Firmware & FSM</span>
   <span class="tag">THE RULE WE BUILT BY</span>
-  <h2>If an attacker cuts a wire or pulls the USB, most locks go blind. Ours locks down in 200 ms.</h2>
+  <h2>One sentence from our own team set every decision</h2>
   <blockquote class="quote">"Practical working is better than fancy properties, non reliable for such this security critical project"<cite>Eyad Mostafa · IoT &amp; HMI · his sentence, kept as written, on the first day of the build</cite></blockquote>
   <div class="grid g3" style="margin-top:14px">
     <div class="card acc"><h3>Nothing decorative in the security path</h3><p class="sm">Every part on the board earns its place twice, or it is not on the board. No relay we did not need, no RGB, no second screen.</p></div>
@@ -299,7 +299,7 @@ label{font-size:11.5px;color:#9fb0c8}
 </section>
 
 <section class="slide" id="s16" data-act="pitch" data-sec="Open" data-title="Why it matters" data-time="0:35">
-  <span class="owner-badge eyad">Eyad · IoT & Impact</span>
+  <span class="owner-badge abdel">Abdelwadoud · Vision & Impact</span>
   <span class="tag alt">WHY ANYONE OUTSIDE THIS ROOM WANTS IT</span>
   <h2>Not a new safe. A retrofit for the ones already bolted to a wall</h2>
   <div class="grid g3" style="gap:11px">
@@ -422,7 +422,7 @@ label{font-size:11.5px;color:#9fb0c8}
 </section>
 
 <section class="slide" id="s5" data-act="pitch" data-sec="Case" data-title="Rubric, matched" data-time="0:45">
-  <span class="owner-badge eyad">Eyad · Rubric Check</span>
+  <span class="owner-badge mohaned">Mohaned · Rubric Check</span>
   <span class="tag alt">WHAT THE RUBRIC ASKS FOR</span>
   <h2>Nine requirements, nine things that already exist</h2>
   <table>
@@ -440,46 +440,6 @@ label{font-size:11.5px;color:#9fb0c8}
   <p class="sm mut" style="margin-top:10px">Full eleven-row version, with the rubric points beside each line, is in the appendix: <b>Contents → Requirements map</b>.</p>
   <div class="foot"><span>Team 19 · Debugging 101</span><span>7 / 22</span></div>
   <div class="notes" hidden>Do not read the table. Say: "Nine boxes on your sheet. The right-hand column is the file and line for each one, so you can check rather than believe." 45 seconds.</div>
-</section>
-
-<section class="slide" id="s10" data-act="pitch" data-sec="Case" data-title="The unlock path" data-time="0:40">
-  <span class="owner-badge abdel">Abdelwadoud · Unlock Path</span>
-  <span class="tag">THE UNLOCK PATH</span>
-  <h2>Two factors, four numbers, no shortcuts</h2>
-  <div class="grid g4" style="gap:10px">
-    <div class="card acc"><div class="unit">FACTOR 1</div><div class="big sm">1-2-3-1</div><p class="sm">Four digits from three buttons. On the screen: <span class="mono">* * _ _</span>. A wrong digit restarts the buffer; a wrong PIN costs one of three lives.</p><p class="xs mut mono">VaultConfig.h:11-12</p></div>
-    <div class="card acc"><div class="unit">FACTOR 2</div><div class="big sm">≥ 2300</div><p class="sm">Cover the photoresistor. Room reads ~1400, a torch 100–400, a hand ~3000. The band 1900–2300 is hysteresis, so it cannot chatter at the edge.</p><p class="xs mut mono">VaultConfig.h:32-35</p></div>
-    <div class="card acc"><div class="unit">THE LATCH</div><div class="big sm">0° → 90°</div><p class="sm">Five degrees every 10 ms, so 90° takes 180 ms of small steps instead of one current spike. Both numbers are in the ramp loop.</p><p class="xs mut mono">ServoLatch.cpp:30-39</p></div>
-    <div class="card acc"><div class="unit">THE RESET</div><div class="big sm">60 s</div><p class="sm">Auto-relock after a minute, deliberately long enough to survive the USB power-cut test with the latch still open.</p><p class="xs mut mono">VaultConfig.h:20</p></div>
-  </div>
-  <div class="grid g2" style="margin-top:11px">
-    <div class="card fill"><h3>What the screen never says</h3><p class="xs">It does not say "cover the light sensor". It says <span class="mono">FACTOR 2: PENDING</span>. A person watching over your shoulder learns the state, not the trick.</p></div>
-    <div class="card fill"><h3>What happens on a wrong PIN</h3><p class="xs">Denied tone, two seconds of <span class="mono">ACCESS DENIED · Fails: 1/3</span>, then back to locked. The third one is not a message: it is a 30 s alarm with the servo forced to 0°.</p></div>
-  </div>
-  <div class="foot"><span>Team 19 · Debugging 101</span><span>12 / 22</span></div>
-  <div class="notes" hidden>Eyad or Abdelwadoud. Land the hysteresis point: "1900 and 2300 are not the same number on purpose; that gap is why the lock does not flicker when a cloud passes." 40 seconds.</div>
-</section>
-
-<section class="slide" id="s11" data-act="pitch" data-sec="Proof" data-title="Fault defence" data-time="0:45">
-  <span class="owner-badge mohaned">Mohaned · Fault Watchdogs</span>
-  <span class="tag">FAULT DEFENCE</span>
-  <h2>Three ways to break it, three clocks that start the same moment</h2>
-  <div class="grid g2" style="align-items:start">
-    <div class="card"><h3>Designed detection time</h3><div class="bars">
-      <div><span class="sm">Rulebook limit</span><div class="track"><div class="bar lim" style="width:100%"></div></div><b>500</b></div>
-      <div><span class="sm">I2C bus dead</span><div class="track"><div class="bar" style="width:40%"></div></div><b>200</b></div>
-      <div><span class="sm">Shock &gt; 1.85 g</span><div class="track"><div class="bar amb" style="width:40%"></div></div><b>200</b></div>
-      <div><span class="sm">LDR line dead</span><div class="track"><div class="bar" style="width:30%"></div></div><b>150</b></div>
-    </div>
-    <p class="xs mut" style="margin:6px 0 0">Milliseconds. 200 = two missed pings at a 100 ms poll. 150 = three samples at a 50 ms read. Both are arithmetic from the code, and both sit under the 500 ms limit.</p>
-    <div class="row" style="margin-top:10px"><button class="btn go" onclick="demo(1)">▶ Cut a wire live</button><button class="btn" onclick="jumpTo('s15')">Open the simulator</button></div></div>
-    <div style="display:flex;flex-direction:column;gap:10px">
-      <div class="dev"><h3>Fail-secure, in this order</h3><p class="sm" style="margin:0">Servo to 0° immediately → keypad edges drained and ignored for 30 s → siren alternates 3600 / 2800 Hz → state written to NVS → MQTT <span class="mono">tamper_alert: true</span>. The alarm does not wait for the network.</p></div>
-      <div class="card"><h3>Why two samples, not one</h3><p class="xs">One sample above 1.85 g is a breadboard being tapped by a finger pressing a button. Two consecutive samples is a person hitting the box. That single decision removed our worst false alarm.</p></div>
-    </div>
-  </div>
-  <div class="foot"><span>Team 19 · Debugging 101</span><span>13 / 22</span></div>
-  <div class="notes" hidden>Mohanad's slide. If the jury is engaged, press "Cut a wire live" here instead of waiting for slide 17: it jumps to the simulator and runs the cut automatically. 45 seconds.</div>
 </section>
 
 <section class="slide" id="s12" data-act="pitch" data-sec="Proof" data-title="Six bench fixes" data-time="0:35">
@@ -520,6 +480,46 @@ label{font-size:11.5px;color:#9fb0c8}
   </div>
   <div class="foot"><span>Team 19 · Debugging 101</span><span>14 / 22</span></div>
   <div class="notes" hidden>Do not read all six. Say "every one of these has a comment in the source where we fixed it" and let them pick one to ask about. 35 seconds.</div>
+</section>
+
+<section class="slide" id="s10" data-act="pitch" data-sec="Case" data-title="The unlock path" data-time="0:40">
+  <span class="owner-badge eyad">Eyad · Unlock Path</span>
+  <span class="tag">THE UNLOCK PATH</span>
+  <h2>Two factors, four numbers, no shortcuts</h2>
+  <div class="grid g4" style="gap:10px">
+    <div class="card acc"><div class="unit">FACTOR 1</div><div class="big sm">1-2-3-1</div><p class="sm">Four digits from three buttons. On the screen: <span class="mono">* * _ _</span>. A wrong digit restarts the buffer; a wrong PIN costs one of three lives.</p><p class="xs mut mono">VaultConfig.h:11-12</p></div>
+    <div class="card acc"><div class="unit">FACTOR 2</div><div class="big sm">≥ 2300</div><p class="sm">Cover the photoresistor. Room reads ~1400, a torch 100–400, a hand ~3000. The band 1900–2300 is hysteresis, so it cannot chatter at the edge.</p><p class="xs mut mono">VaultConfig.h:32-35</p></div>
+    <div class="card acc"><div class="unit">THE LATCH</div><div class="big sm">0° → 90°</div><p class="sm">Five degrees every 10 ms, so 90° takes 180 ms of small steps instead of one current spike. Both numbers are in the ramp loop.</p><p class="xs mut mono">ServoLatch.cpp:30-39</p></div>
+    <div class="card acc"><div class="unit">THE RESET</div><div class="big sm">60 s</div><p class="sm">Auto-relock after a minute, deliberately long enough to survive the USB power-cut test with the latch still open.</p><p class="xs mut mono">VaultConfig.h:20</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:11px">
+    <div class="card fill"><h3>What the screen never says</h3><p class="xs">It does not say "cover the light sensor". It says <span class="mono">FACTOR 2: PENDING</span>. A person watching over your shoulder learns the state, not the trick.</p></div>
+    <div class="card fill"><h3>What happens on a wrong PIN</h3><p class="xs">Denied tone, two seconds of <span class="mono">ACCESS DENIED · Fails: 1/3</span>, then back to locked. The third one is not a message: it is a 30 s alarm with the servo forced to 0°.</p></div>
+  </div>
+  <div class="foot"><span>Team 19 · Debugging 101</span><span>12 / 22</span></div>
+  <div class="notes" hidden>Eyad or Abdelwadoud. Land the hysteresis point: "1900 and 2300 are not the same number on purpose; that gap is why the lock does not flicker when a cloud passes." 40 seconds.</div>
+</section>
+
+<section class="slide" id="s11" data-act="pitch" data-sec="Proof" data-title="Fault defence" data-time="0:45">
+  <span class="owner-badge mohaned">Mohaned · Fault Watchdogs</span>
+  <span class="tag">FAULT DEFENCE</span>
+  <h2>Three ways to break it, three clocks that start the same moment</h2>
+  <div class="grid g2" style="align-items:start">
+    <div class="card"><h3>Designed detection time</h3><div class="bars">
+      <div><span class="sm">Rulebook limit</span><div class="track"><div class="bar lim" style="width:100%"></div></div><b>500</b></div>
+      <div><span class="sm">I2C bus dead</span><div class="track"><div class="bar" style="width:40%"></div></div><b>200</b></div>
+      <div><span class="sm">Shock &gt; 1.85 g</span><div class="track"><div class="bar amb" style="width:40%"></div></div><b>200</b></div>
+      <div><span class="sm">LDR line dead</span><div class="track"><div class="bar" style="width:30%"></div></div><b>150</b></div>
+    </div>
+    <p class="xs mut" style="margin:6px 0 0">Milliseconds. 200 = two missed pings at a 100 ms poll. 150 = three samples at a 50 ms read. Both are arithmetic from the code, and both sit under the 500 ms limit.</p>
+    <div class="row" style="margin-top:10px"><button class="btn go" onclick="demo(1)">▶ Cut a wire live</button><button class="btn" onclick="jumpTo('s15')">Open the simulator</button></div></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="dev"><h3>Fail-secure, in this order</h3><p class="sm" style="margin:0">Servo to 0° immediately → keypad edges drained and ignored for 30 s → siren alternates 3600 / 2800 Hz → state written to NVS → MQTT <span class="mono">tamper_alert: true</span>. The alarm does not wait for the network.</p></div>
+      <div class="card"><h3>Why two samples, not one</h3><p class="xs">One sample above 1.85 g is a breadboard being tapped by a finger pressing a button. Two consecutive samples is a person hitting the box. That single decision removed our worst false alarm.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Team 19 · Debugging 101</span><span>13 / 22</span></div>
+  <div class="notes" hidden>Mohanad's slide. If the jury is engaged, press "Cut a wire live" here instead of waiting for slide 17: it jumps to the simulator and runs the cut automatically. 45 seconds.</div>
 </section>
 
 <section class="slide" id="s13" data-act="pitch" data-sec="Proof" data-title="Surprise A and B" data-time="0:40">
