@@ -188,7 +188,7 @@ If the board loses power or Wi-Fi, the broker publishes `OFFLINE` for it, so a d
 
 **Fallback.** When Wi-Fi is up but MQTT is not connected, `publishNow()` POSTs the same JSON to the Railway endpoint instead of dropping the event (`TelemetryClient.cpp:116-122`). Wi-Fi is retried every 5 s and MQTT every 3 s, both non-blocking (`VaultConfig.h:25-26`, `TelemetryClient.cpp:53-80`).
 
-The OLED header shows which path is live: `MQTT:OK`, `HTTP:OK`, or `OFFLINE` (`OledHMI.cpp:51-61`). Six captured portal states are in `team19_mqtt_telemetry_collage.png`.
+The OLED header shows which path is live: `MQTT:OK`, `HTTP:OK`, or `OFFLINE` (`OledHMI.cpp:51-61`). Six captured portal states are in `docs/team19_mqtt_telemetry_collage.png`.
 
 ---
 
@@ -258,11 +258,11 @@ Event lines are prefixed `[FSM] TAMPER!`, `[MQTT] -> <payload>`, `[MQTT] Connect
 | `docs/wokwi_diagram.json`, `docs/wokwi_schematic.png` | Circuit schematic |
 | `docs/bench_prototype.png`, `docs/esp32_team19_wiring.png` | Physical build photos and render |
 | `docs/team19_technical_report.tex` | LaTeX source of the technical report |
-| `team19_technical_report.pdf` | 3-page report built from the `.tex` |
-| `techquest_team19_firmware.zip` | Submission archive, a byte-identical copy of `firmware/techquest_main/` (checked with `diff -r`) |
-| `team19_mqtt_telemetry_collage.png` | Six portal captures: `KEY_ENTRY`, `ACCESS_DENIED`, `TAMPER_ALARM`, `LOCKED` recovery, `UNLOCKED` at 5°, `UNLOCKED` at 90° |
-| `Presentations/` | Deck history `Presentation_V_1.html` to `V_9.html`, two PPTX builds, and the Day 2 deck. `V_9` is the final one: 7 slides in 7:00 plus a Q&A block |
-| `Presentation_V_8.html`, `Presentation_Day2.html` | Loose copies at the root, from the upload history. `Presentation_V_8.html` is identical to the copy in `Presentations/` |
+| `docs/team19_technical_report.pdf` | 3-page report built from the `.tex` |
+| `submission/techquest_team19_firmware.zip` | Submission archive, a byte-identical copy of `firmware/techquest_main/` (checked with `diff -r`) |
+| `docs/team19_mqtt_telemetry_collage.png` | Six portal captures: `KEY_ENTRY`, `ACCESS_DENIED`, `TAMPER_ALARM`, `LOCKED` recovery, `UNLOCKED` at 5°, `UNLOCKED` at 90° |
+| `Presentations/` | Deck history `Presentation_V_1.html` to `V_9.html`, two PPTX builds, `Presentation_Day2.html`, and the Day 2 deck. `V_9` is the final one: 7 slides in 7:00 plus a Q&A block |
+| `Presentation_V_8.html` | Loose copy at the root, from the upload history. Byte-identical to `Presentations/Presentation_V_8.html` |
 | `scripts/serial_mon.py` | Serial monitor at 115200 without extra Python packages |
 
 Not in the repo: a license file, CI, and any automated test beyond the I2C smoke test.
