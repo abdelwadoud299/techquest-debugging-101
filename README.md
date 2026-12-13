@@ -1,10 +1,40 @@
 # Smart IoT Multi-Factor Safe Lock
 
+![Platform: ESP32-WROOM-32](https://img.shields.io/badge/platform-ESP32--WROOM--32-informational) ![Language: C++ (Arduino)](https://img.shields.io/badge/language-C%2B%2B%20(Arduino)-informational) ![Build: Arduino IDE 2.x](https://img.shields.io/badge/build-Arduino%20IDE%202.x-informational) ![TechQuest 2026: 2nd place](https://img.shields.io/badge/TechQuest%202026-2nd%20place-success)
+
 **Team 19 "Debugging 101"** · TechQuest 2026 · **Second place**
 
 An ESP32 safe lock that needs a 4-digit keypad code **and** a light-sensor condition to open, supervises its own sensor wiring and motion while locked, survives USB power cuts without losing its security state, and pushes every state change to a live MQTT topic.
 
 Built, wired, flashed and submitted in one day at TechQuest 2026 (Creativa Giza, EME Innovation Labs, December 2026) on a 30-pin ESP32-WROOM-32 DevKit V1, using only the parts in the organizers' kit. The team placed **second**.
+
+![Bench prototype of the assembled safe lock](docs/bench_prototype.png)
+
+Bench prototype: two breadboards carrying the ESP32, the 0.96 in OLED, the SG90 latch servo, the three debounced pushbuttons and the LDR module.
+
+## At a glance
+
+| Item | Detail |
+|---|---|
+| Platform | 30-pin ESP32-WROOM-32 DevKit V1 (ESP32 Dev Module) |
+| Language | C++ (Arduino framework) |
+| Build tooling | Arduino IDE 2.x, ESP32 Arduino core |
+| Competition result | TechQuest 2026, second place, Team 19 "Debugging 101" |
+| Factor 1 | 4-digit code entered on three debounced pushbuttons |
+| Factor 2 | Photoresistor reports a covered sensor within 15 s of the correct code |
+| Tamper response | 200 ms on shock or I2C wire cut, 150 ms on analog wire cut, immediate on the third wrong code |
+| Power-cut behaviour | Security state restored from NVS before the first loop pass |
+
+## Contents
+
+1. [What the build does, and what it defends against](#1-what-the-build-does-and-what-it-defends-against)
+2. [Architecture](#2-architecture)
+3. [Hardware](#3-hardware)
+4. [Telemetry](#4-telemetry)
+5. [Build and flash](#5-build-and-flash)
+6. [Repo map](#6-repo-map)
+7. [Team and contributors](#7-team-and-contributors)
+8. [Known weaknesses and fixes](#8-known-weaknesses-and-fixes)
 
 ---
 
@@ -27,7 +57,7 @@ The threat model assumes an attacker standing at the bench with hands on the har
 
 `TAMPER_ALARM` does four things in one transition: commands the servo to 0°, starts the alternating siren, sets `tamper_alert` in telemetry, and writes the state to NVS (`VaultFSM.cpp:128-142`). Because the fault check sits above the state switch (`VaultFSM.cpp:126-142`), the alarm re-arms on every pass while the fault persists, so the 30 s timer only runs out after the wiring is repaired.
 
-Two behaviours that are deliberate, not bugs:
+Two behaviours are deliberate rather than defects:
 
 - **The safe stays unlocked across a power cut while `UNLOCKED`.** That is surprise challenge A: pull USB for 3 s while open and the servo returns to 90° on reboot (`VaultFSM.cpp:45-50`). The exposure is bounded by `AUTO_RELOCK_MS = 60000` (`VaultConfig.h:20`).
 - **A power cut during the alarm restores the alarm, not a clean lock.** `savedTamper || state == TAMPER_ALARM` is checked first (`VaultFSM.cpp:39-44`), so pulling the cable is never a way out of the lockout.
@@ -210,7 +240,7 @@ The OLED header shows which path is live: `MQTT:OK`, `HTTP:OK`, or `OFFLINE` (`O
 
 Built into the ESP32 core, nothing to install: `WiFi`, `Wire`, `HTTPClient`, `WiFiClientSecure`, `Preferences`.
 
-**Wi-Fi credentials** live in `VaultConfig.h:6-7`. Read weakness 1 before pushing this anywhere.
+**Wi-Fi credentials** are stored in `VaultConfig.h:6-7`; see weakness 1 before this configuration is published anywhere.
 
 **Bring-up order.** Flash `firmware/smoke_tests/i2c_oled_scan/i2c_oled_scan.ino` first. It scans the whole bus and prints every address that ACKs, then draws a test screen. Expect `0x3C` and `0x68`; anything else means a jumper or a power rail problem, not a firmware problem.
 
@@ -261,21 +291,22 @@ Event lines are prefixed `[FSM] TAMPER!`, `[MQTT] -> <payload>`, `[MQTT] Connect
 | `docs/team19_technical_report.pdf` | 3-page report built from the `.tex` |
 | `submission/techquest_team19_firmware.zip` | Submission archive, a byte-identical copy of `firmware/techquest_main/` (checked with `diff -r`) |
 | `docs/team19_mqtt_telemetry_collage.png` | Six portal captures: `KEY_ENTRY`, `ACCESS_DENIED`, `TAMPER_ALARM`, `LOCKED` recovery, `UNLOCKED` at 5°, `UNLOCKED` at 90° |
-| `Presentations/` | Deck history `Presentation_V_1.html` to `V_9.html`, two PPTX builds, `Presentation_Day2.html`, and the Day 2 deck. `V_9` is the final one: 7 slides in 7:00 plus a Q&A block |
-| `Presentation_V_8.html` | Loose copy at the root, from the upload history. Byte-identical to `Presentations/Presentation_V_8.html` |
+| `Presentations/` | Deck history `Presentation_V_1.html` to `V_9.html`, two PPTX builds, `Presentation_Day2.html` and `Presentation_Day222222222_updated.html`. `V_9` is the final competition deck: 7 slides in 7:00 plus a Q&A block |
 | `scripts/serial_mon.py` | Serial monitor at 115200 without extra Python packages |
 
 Not in the repo: a license file, CI, and any automated test beyond the I2C smoke test.
 
 ---
 
-## 7. Team and ownership
+## 7. Team and contributors
 
-| Member | Owns | Files |
-|---|---|---|
-| **Abdelwadoud** | FSM, NVS persistence, non-blocking scheduling, input and latch | `VaultFSM`, `DebouncedButton`, `VaultStorage`, `ServoLatch` |
-| **Mohanad** | Hardware and fault supervision: power isolation, sensor wiring, bus and line checks | `I2CWatchdog`, `AnalogGuard`, `docs/netlist.md` |
-| **Eyad** | IoT and local HMI: display, audio feedback, MQTT/HTTP telemetry | `OledHMI`, `BuzzerFeedback`, `TelemetryClient` |
+| Member | GitHub | Owns | Files |
+|---|---|---|---|
+| **Abdelwadoud** | [@abdelwadoud299](https://github.com/abdelwadoud299) | FSM, NVS persistence, non-blocking scheduling, input and latch | `VaultFSM`, `DebouncedButton`, `VaultStorage`, `ServoLatch` |
+| **Mohanad** | not linked in the repository | Hardware and fault supervision: power isolation, sensor wiring, bus and line checks | `I2CWatchdog`, `AnalogGuard`, `docs/netlist.md` |
+| **Eyad** | [@Eyad-Attwa231](https://github.com/Eyad-Attwa231) | IoT and local HMI: display, audio feedback, MQTT/HTTP telemetry | `OledHMI`, `BuzzerFeedback`, `TelemetryClient` |
+
+`@abdelwadoud299` owns the repository; its commit history carries his commits under the author name `Abdelwadoud` and Eyad's under `Eyad-Attwa231`. No GitHub account for Mohanad is linked in the history.
 
 The split is also drawn in `docs/architecture.puml` and restated in the report.
 
@@ -283,7 +314,7 @@ The split is also drawn in `docs/architecture.puml` and restated in the report.
 
 ## 8. Known weaknesses and fixes
 
-These are the real ones, in the order I would fix them.
+These are the weaknesses of the submitted build, listed in the order they should be fixed.
 
 | # | Weakness | Where | Fix |
 |---|---|---|---|
@@ -297,7 +328,3 @@ These are the real ones, in the order I would fix them.
 | 8 | Shock detection depends on the MPU being present at boot; if it is missing then, the device runs without the shock factor and only flags a fault when both I2C devices are gone | `I2CWatchdog.cpp:47-50,63` | Fail closed: refuse to leave `LOCKED` unless both devices ACKed at boot |
 | 9 | The servo has no position feedback, so `servo_angle` in telemetry is the commanded angle and a cut servo lead is undetectable | `ServoLatch.h:14-15` | Add a limit switch or a current sense on the servo rail |
 | 10 | The OLED PIN mask is compile-time; turning it on leaks the code on the display | `VaultConfig.h:12`, `OledHMI.cpp:73-86` | Keep the mask unconditional and drop the flag |
-
----
-
-*TechQuest 2026, second place. Firmware as submitted on 10 December 2026, README rewritten after the final.*
