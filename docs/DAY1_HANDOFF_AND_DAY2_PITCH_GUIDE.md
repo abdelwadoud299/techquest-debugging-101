@@ -8,10 +8,10 @@
 We built, tested, and submitted an open-frame **Smart IoT Multi-Factor Safe Lock** on a **30-pin ESP32-WROOM-32** (`ESP32 Dev Module`), passing all core requirements and both **Hour 4 Surprise Challenges (A & B)**.
 
 ### Submitted Deliverables (`/submit`)
-1. **Firmware Archive:** `techquest_team19_firmware.zip` (21 files in `techquest_main/`, clean OOP C++, zero `build/` artifacts, zero honey-tokens).
+1. **Firmware Archive:** `submission/techquest_team19_firmware.zip` (21 files in `techquest_main/`, clean OOP C++, zero `build/` artifacts, zero honey-tokens).
 2. **Demo Video:** Bench demo showing PIN, LDR, `0°→90°` servo, NVS power-cut recovery, and `TAMPER_ALARM` anti-bypass lockout.
-3. **MQTT Telemetry Proof:** `team19_mqtt_telemetry_collage.png` (6 zoomed portal captures covering `KEY_ENTRY`, `ACCESS_DENIED`, `TAMPER_ALARM`, `LOCKED` recovery, `UNLOCKED` ramping `5°`, and `UNLOCKED` `90°`).
-4. **Technical Report:** `team19_technical_report.pdf` (3-page LaTeX report with Wokwi schematic, live bench photo, pin table, PlantUML FSM & OOP architecture diagrams, and decoy rejection justification).
+3. **MQTT Telemetry Proof:** `docs/team19_mqtt_telemetry_collage.png` (6 zoomed portal captures covering `KEY_ENTRY`, `ACCESS_DENIED`, `TAMPER_ALARM`, `LOCKED` recovery, `UNLOCKED` ramping `5°`, and `UNLOCKED` `90°`).
+4. **Technical Report:** `docs/team19_technical_report.pdf` (3-page LaTeX report with Wokwi schematic, live bench photo, pin table, PlantUML FSM & OOP architecture diagrams, and decoy rejection justification).
 
 ---
 
@@ -48,7 +48,7 @@ Use the ready-made visuals in `docs/` directly in your slides:
 - `docs/bench_prototype.png` — Real hardware prototype photo
 - `docs/fsm_state.png` — PlantUML FSM diagram
 - `docs/architecture.png` — PlantUML OOP class & role ownership diagram
-- `team19_mqtt_telemetry_collage.png` — 6-state live MQTT proof
+- `docs/team19_mqtt_telemetry_collage.png` — 6-state live MQTT proof
 
 ### Recommended Slide Deck Structure (7–8 Slides)
 1. **Title & Team Split:** Team 19 (`Debugging 101`) — Abdelwadoud (FSM/NVS), Mohaned (Hardware/Faults), Eyad (IoT/HMI).
@@ -60,7 +60,7 @@ Use the ready-made visuals in `docs/` directly in your slides:
    - *Rejected Decoys:* **ADC2 pins** (fail when Wi-Fi is active), **Active single-tone buzzer** (cannot distinguish key/unlock/error/siren), **Continuous-rotation servo** (cannot hold deterministic `0°`/`90°`), **DHT11** (`1 Hz` too slow) / **Sound mic** (lab noise false triggers), **5V-only modules** (unsafe for 3.3V ESP32 GPIO).
 6. **Live Wire-Cut Defense & Real-World Debugging (`2C` prep):**
    - `200 ms` I2C NACK watchdog, `150 ms` ADC1 bounds (`<10` / `>4085`), `200 ms` `>1.85g` MPU shock debounce (solved breadboard button-click false alarms!), `50 ms + 180 ms` button debounce cooldown.
-7. **Live Cloud Telemetry (`team19_mqtt_telemetry_collage.png`):** HiveMQ MQTT (`techquest2026/smartsafe/team-19/status`) + HTTPS fallback + LWT.
+7. **Live Cloud Telemetry (`docs/team19_mqtt_telemetry_collage.png`):** HiveMQ MQTT (`techquest2026/smartsafe/team-19/status`) + HTTPS fallback + LWT.
 
 ### Day 2 Individual Q&A Prep (`2C` — 10 pts)
 - **Abdelwadoud (`VaultFSM`, `DebouncedButton`, `VaultStorage`, `ServoLatch`):** Be ready to explain state transitions, NVS `Preferences.h` anti-bypass restore, and button debounce + cooldown.
